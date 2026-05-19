@@ -40,12 +40,12 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col items-end gap-0.5">
           {group.income > 0 && (
             <AutoTextSize
               className="font-bold text-primary"
-              maxSizeRem={0.75}
-              minSizeRem={0.5}
+              maxSizeRem={1}
+              minSizeRem={0.75}
             >
               Rp {formatCurrency(group.income)}
             </AutoTextSize>
@@ -53,8 +53,8 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
           {group.expense > 0 && (
             <AutoTextSize
               className="font-bold text-destructive"
-              maxSizeRem={0.75}
-              minSizeRem={0.5}
+              maxSizeRem={1}
+              minSizeRem={0.75}
             >
               Rp {formatCurrency(group.expense)}
             </AutoTextSize>
@@ -70,10 +70,10 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
             <Link
               key={tx.id}
               to={`/transactions/edit/${tx.id}`}
-              className="flex items-center justify-between px-3 py-2 transition-colors hover:bg-muted/50"
+              className="flex items-center justify-between px-3 py-2.5 transition-colors hover:bg-muted/50"
             >
               <div className="flex min-w-0 flex-1 items-center gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted/40 text-lg">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted/40 text-lg">
                   {tx.categoryIcon}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -85,7 +85,7 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
                   </span>
                 </div>
               </div>
-              <div className="max-w-[35%] shrink-0 text-right">
+              <div className="ml-3 max-w-[30%] shrink-0 text-right">
                 <AutoTextSize
                   className={cn(
                     "font-bold",
@@ -95,8 +95,8 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
                         ? "text-destructive"
                         : "text-foreground"
                   )}
-                  maxSizeRem={0.75}
-                  minSizeRem={0.25}
+                  maxSizeRem={0.875}
+                  minSizeRem={0.65}
                 >
                   Rp {formatCurrency(tx.amount)}
                 </AutoTextSize>
