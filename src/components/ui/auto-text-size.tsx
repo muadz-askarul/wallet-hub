@@ -18,6 +18,7 @@ export function AutoTextSize({
 }: AutoTextSizeProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [fontSize, setFontSize] = useState(maxSizeRem)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const el = containerRef.current
@@ -38,6 +39,7 @@ export function AutoTextSize({
       } else {
         setFontSize(maxSizeRem)
       }
+      setReady(true)
     })
 
     observer.observe(el.parentElement)
@@ -47,7 +49,12 @@ export function AutoTextSize({
   return (
     <div
       ref={containerRef}
-      className={cn("inline-block whitespace-nowrap transition-all", className)}
+      className={cn(
+        "inline-block whitespace-nowrap transition-all duration-200",
+        !ready && "invisible opacity-0",
+        ready && "visible opacity-100",
+        className
+      )}
       style={{ fontSize: `${fontSize}rem` }}
     >
       {children}

@@ -228,29 +228,37 @@ export function WalletPage() {
           pb[pocket.id] = balance
           if (wb[pocket.walletId] !== undefined) wb[pocket.walletId] += balance
 
-          // Overdraft calculation: balance - upcoming schedules this month
-          const pocketSchedules = schedules.filter(
-            (s) => s.pocketId === pocket.id
-          )
-          const totalScheduled = pocketSchedules.reduce((acc, s) => {
-            // If expense or outgoing transfer, it subtracts from pocket
+          // Overdraft calculation: balance + incoming - outgoing schedules this month
+          const totalOutgoing = schedules.reduce((acc, s) => {
             if (
-              s.transactionType === "expense" ||
-              s.transactionType === "transfer"
+              s.pocketId === pocket.id &&
+              (s.transactionType === "expense" ||
+                s.transactionType === "transfer")
             ) {
               return acc + s.amount
-            }
-            // If income, it adds to pocket (reduce debt)
-            if (s.transactionType === "income") {
-              return acc - s.amount
             }
             return acc
           }, 0)
 
-          if (balance - totalScheduled < 0 && totalScheduled > 0) {
+          const totalIncoming = schedules.reduce((acc, s) => {
+            if (s.pocketId === pocket.id && s.transactionType === "income") {
+              return acc + s.amount
+            }
+            if (
+              s.destinationPocketId === pocket.id &&
+              s.transactionType === "transfer"
+            ) {
+              return acc + s.amount
+            }
+            return acc
+          }, 0)
+
+          const projectedBalance = balance + totalIncoming - totalOutgoing
+
+          if (projectedBalance < 0) {
             po[pocket.id] = {
-              total: totalScheduled,
-              diff: Math.abs(balance - totalScheduled),
+              total: totalOutgoing - totalIncoming,
+              diff: Math.abs(projectedBalance),
             }
           }
         }
