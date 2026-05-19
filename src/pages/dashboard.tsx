@@ -177,7 +177,7 @@ export function DashboardPage() {
       <div className="sticky top-0 z-10 bg-background px-6 pt-6 pb-2">
         <div className="mt-4 mb-8 flex flex-col items-center justify-center text-center font-bold tracking-tight text-foreground">
           <AutoTextSize mode="oneline" minFontSizePx={16} maxFontSizePx={56}>
-            Rp {formatCurrency(data.total)}
+            Rp {formatCurrency(data?.total)}
           </AutoTextSize>
         </div>
 

@@ -140,7 +140,7 @@ function SortableWallet({
       <div className="space-y-0.5 py-1">
         {pockets.map((pocket) => {
           const balance = pocketBalances[pocket.id] || 0
-          const overdraft = pocketOverdrafts[pocket.id]
+          const overdraft = pocketOverdrafts?.[pocket.id]
 
           return (
             <div
@@ -154,20 +154,22 @@ function SortableWallet({
                 >
                   {pocket.name}
                 </Link>
-                {overdraft.total !== 0 && (
-                  <button
-                    onClick={() =>
-                      onShowOverdraft(
-                        pocket.name,
-                        overdraft.total,
-                        overdraft.diff
-                      )
-                    }
-                    className="shrink-0 animate-pulse text-destructive"
-                  >
-                    <AlertCircle className="size-4" />
-                  </button>
-                )}
+                {overdraft &&
+                  overdraft?.total !== 0 &&
+                  overdraft?.diff !== 0 && (
+                    <button
+                      onClick={() =>
+                        onShowOverdraft(
+                          pocket.name,
+                          overdraft?.total,
+                          overdraft?.diff
+                        )
+                      }
+                      className="shrink-0 animate-pulse text-destructive"
+                    >
+                      <AlertCircle className="size-4" />
+                    </button>
+                  )}
               </div>
               <AutoTextSize
                 maxFontSizePx={14}
