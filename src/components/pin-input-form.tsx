@@ -142,7 +142,7 @@ export function PinInputForm({
             type="button"
             disabled={isSubmitting}
             onClick={() => handleNumberPress(num.toString())}
-            className="flex h-20 w-20 items-center justify-center rounded-full border border-border text-2xl font-medium transition-colors hover:bg-muted active:scale-95 disabled:cursor-not-allowed bg-card text-card-foreground shadow-sm"
+            className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-slate-200 dark:border-slate-800 bg-card text-2xl font-bold text-foreground transition-all hover:bg-muted active:scale-95 disabled:cursor-not-allowed shadow-sm"
           >
             {num}
           </button>
@@ -152,7 +152,7 @@ export function PinInputForm({
           type="button"
           disabled={isSubmitting}
           onClick={() => handleNumberPress("0")}
-          className="flex h-20 w-20 items-center justify-center rounded-full border border-border text-2xl font-medium transition-colors hover:bg-muted active:scale-95 disabled:cursor-not-allowed bg-card text-card-foreground shadow-sm"
+          className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-slate-200 dark:border-slate-800 bg-card text-2xl font-bold text-foreground transition-all hover:bg-muted active:scale-95 disabled:cursor-not-allowed shadow-sm"
         >
           0
         </button>
