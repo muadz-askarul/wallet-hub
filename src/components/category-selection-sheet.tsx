@@ -31,8 +31,10 @@ export function CategorySelectionSheet({
     []
   )
 
-  const filteredCategories = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(search.toLowerCase())
+  const filteredCategories = categories.filter(
+    (cat) =>
+      cat.name !== "Balance Adjustment" &&
+      cat.name.toLowerCase().includes(search.toLowerCase())
   )
 
   return (

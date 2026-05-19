@@ -183,13 +183,19 @@ export function WalletFormPage() {
         const diff = targetBalance - currentBalance
 
         if (diff !== 0) {
+          const adjType = diff > 0 ? "income" : "expense"
+          const adjCategory = await db.categories
+            .where({ name: "Balance Adjustment", type: adjType })
+            .first()
+
           await db.transactions.add({
             id: crypto.randomUUID(),
-            type: diff > 0 ? "income" : "expense",
+            type: adjType,
             amount: Math.abs(diff),
             date: Date.now(),
             note: "Balance Adjustment",
             pocketId: pocketId,
+            categoryId: adjCategory?.id,
           })
         }
       }

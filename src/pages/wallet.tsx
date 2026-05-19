@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
-import { formatCurrency } from "@/lib/utils"
+import { formatCurrency, cn } from "@/lib/utils"
 import { db } from "@/lib/db"
 import { Link, useNavigate } from "react-router-dom"
 import { getPocketBalance } from "@/lib/services/transaction-service"
@@ -11,7 +11,21 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { Plus, GripVertical, Edit, MoreVertical } from "lucide-react"
+import {
+  Plus,
+  GripVertical,
+  Edit,
+  MoreVertical,
+  AlertCircle,
+  Calendar,
+} from "lucide-react"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog"
 import {
   DndContext,
   closestCenter,
@@ -39,8 +53,10 @@ interface SortableWalletProps {
   walletBalance: number
   pockets: { id: string; name: string; walletId: string }[]
   pocketBalances: Record<string, number>
+  pocketOverdrafts: Record<string, { total: number; diff: number }>
   orderMode: boolean
   onEdit: () => void
+  onShowOverdraft: (pocketName: string, total: number, diff: number) => void
 }
 
 function SortableWallet({
@@ -49,8 +65,10 @@ function SortableWallet({
   walletBalance,
   pockets,
   pocketBalances,
+  pocketOverdrafts,
   orderMode,
   onEdit,
+  onShowOverdraft,
 }: SortableWalletProps) {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: walletId })
@@ -81,34 +99,72 @@ function SortableWallet({
 
         <div className="flex flex-1 items-center justify-between">
           <h3 className="text-lg font-semibold">{walletName}</h3>
-          <p className="font-semibold text-muted-foreground">
+          <p
+            className={cn(
+              "font-semibold",
+              walletBalance < 0 ? "text-destructive" : "text-muted-foreground"
+            )}
+          >
             Rp {formatCurrency(walletBalance)}
           </p>
         </div>
 
         {!orderMode && (
-          <Button variant="ghost" size="sm" className="ml-2" onClick={onEdit}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-2 size-8"
+            onClick={onEdit}
+          >
             <Edit className="size-4" />
           </Button>
         )}
       </div>
 
-      <div className="space-y-1 py-1">
-        {pockets.map((pocket) => (
-          <Link
-            key={pocket.id}
-            to={`/transactions?pocketId=${pocket.id}`}
-            className="flex items-center justify-between px-4 py-2.5 transition-colors hover:bg-muted/40 active:bg-muted/80"
-          >
-            <span className="text-sm font-medium">{pocket.name}</span>
-            <AutoTextSize
-              maxSizeRem={0.875}
-              className="text-xs font-medium text-foreground"
+      <div className="space-y-0.5 py-1">
+        {pockets.map((pocket) => {
+          const balance = pocketBalances[pocket.id] || 0
+          const overdraft = pocketOverdrafts[pocket.id]
+
+          return (
+            <div
+              key={pocket.id}
+              className="flex items-center justify-between px-4 py-2.5 transition-colors hover:bg-muted/40"
             >
-              Rp {formatCurrency(pocketBalances[pocket.id] || 0)}
-            </AutoTextSize>
-          </Link>
-        ))}
+              <div className="flex min-w-0 items-center gap-2">
+                <Link
+                  to={`/transactions?pocketId=${pocket.id}`}
+                  className="truncate text-sm font-medium hover:underline"
+                >
+                  {pocket.name}
+                </Link>
+                {overdraft && (
+                  <button
+                    onClick={() =>
+                      onShowOverdraft(
+                        pocket.name,
+                        overdraft.total,
+                        overdraft.diff
+                      )
+                    }
+                    className="shrink-0 animate-pulse text-destructive"
+                  >
+                    <AlertCircle className="size-4" />
+                  </button>
+                )}
+              </div>
+              <AutoTextSize
+                maxSizeRem={0.875}
+                className={cn(
+                  "ml-2 text-xs font-medium",
+                  balance < 0 ? "text-destructive" : "text-foreground"
+                )}
+              >
+                Rp {formatCurrency(balance)}
+              </AutoTextSize>
+            </div>
+          )
+        })}
         {pockets.length === 0 && (
           <p className="py-2 text-center text-sm text-muted-foreground">
             No pockets. Edit wallet to add pockets.
@@ -128,35 +184,94 @@ const restrictToVerticalAxis = ({ transform }: { transform: Transform }) => ({
 
 export function WalletPage() {
   const navigate = useNavigate()
-  const { wallets, pockets, pocketBalances, walletBalances } = useLiveQuery(
-    async () => {
-      const w = await db.wallets.toArray()
-      w.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-      const p = await db.pockets
-        .filter((p) => !p.deletedAt)
-        .toArray()
-        .then((ps) => ps.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)))
-      const pb: Record<string, number> = {}
-      const wb: Record<string, number> = {}
+  const [overdraftInfo, setOverdraftInfo] = useState<{
+    pocketName: string
+    total: number
+    diff: number
+  } | null>(null)
 
-      for (const wallet of w) wb[wallet.id] = 0
+  const { wallets, pockets, pocketBalances, walletBalances, pocketOverdrafts } =
+    useLiveQuery(
+      async () => {
+        const w = await db.wallets.toArray()
+        w.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+        const p = await db.pockets
+          .filter((p) => !p.deletedAt)
+          .toArray()
+          .then((ps) => ps.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)))
+        const pb: Record<string, number> = {}
+        const wb: Record<string, number> = {}
+        const po: Record<string, { total: number; diff: number }> = {}
 
-      for (const pocket of p) {
-        const balance = await getPocketBalance(pocket.id)
-        pb[pocket.id] = balance
-        if (wb[pocket.walletId] !== undefined) wb[pocket.walletId] += balance
+        for (const wallet of w) wb[wallet.id] = 0
+
+        // Get current date boundaries
+        const now = new Date()
+        const endOfMonth = new Date(
+          now.getFullYear(),
+          now.getMonth() + 1,
+          0,
+          23,
+          59,
+          59,
+          999
+        ).getTime()
+
+        const schedules = await db.schedules
+          .where("isActive")
+          .equals(1)
+          .and((s) => s.nextDueDate <= endOfMonth)
+          .toArray()
+
+        for (const pocket of p) {
+          const balance = await getPocketBalance(pocket.id)
+          pb[pocket.id] = balance
+          if (wb[pocket.walletId] !== undefined) wb[pocket.walletId] += balance
+
+          // Overdraft calculation: balance - upcoming schedules this month
+          const pocketSchedules = schedules.filter(
+            (s) => s.pocketId === pocket.id
+          )
+          const totalScheduled = pocketSchedules.reduce((acc, s) => {
+            // If expense or outgoing transfer, it subtracts from pocket
+            if (
+              s.transactionType === "expense" ||
+              s.transactionType === "transfer"
+            ) {
+              return acc + s.amount
+            }
+            // If income, it adds to pocket (reduce debt)
+            if (s.transactionType === "income") {
+              return acc - s.amount
+            }
+            return acc
+          }, 0)
+
+          if (balance - totalScheduled < 0 && totalScheduled > 0) {
+            po[pocket.id] = {
+              total: totalScheduled,
+              diff: Math.abs(balance - totalScheduled),
+            }
+          }
+        }
+
+        return {
+          wallets: w,
+          pockets: p,
+          pocketBalances: pb,
+          walletBalances: wb,
+          pocketOverdrafts: po,
+        }
+      },
+      [],
+      {
+        wallets: [],
+        pockets: [],
+        pocketBalances: {} as Record<string, number>,
+        walletBalances: {} as Record<string, number>,
+        pocketOverdrafts: {} as Record<string, { total: number; diff: number }>,
       }
-
-      return { wallets: w, pockets: p, pocketBalances: pb, walletBalances: wb }
-    },
-    [],
-    {
-      wallets: [],
-      pockets: [],
-      pocketBalances: {} as Record<string, number>,
-      walletBalances: {} as Record<string, number>,
-    }
-  )
+    )
 
   // DnD sensors — pointer + touch for mobile
   const sensors = useSensors(
@@ -194,25 +309,37 @@ export function WalletPage() {
           <h1 className="text-lg font-semibold">Wallets</h1>
 
           {!orderMode && (
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button variant="ghost" size="icon" className="size-9" />
-                }
+            <div className="flex items-center gap-1">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-9"
+                onClick={() => navigate("/reminders")}
               >
-                <MoreVertical className="size-5" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => navigate("/wallet/new")}>
-                  <Plus className="mr-2 size-4" />
-                  Add
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setOrderMode((prev) => !prev)}>
-                  <GripVertical className="mr-2 size-4" />
-                  Order
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                <Calendar className="size-5" />
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <Button variant="ghost" size="icon" className="size-9" />
+                  }
+                >
+                  <MoreVertical className="size-5" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onClick={() => navigate("/wallet/new")}>
+                    <Plus className="mr-2 size-4" />
+                    Add
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    onClick={() => setOrderMode((prev) => !prev)}
+                  >
+                    <GripVertical className="mr-2 size-4" />
+                    Order
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           )}
 
           {orderMode && (
@@ -251,8 +378,12 @@ export function WalletPage() {
                       walletBalance={walletBalances[wallet.id] || 0}
                       pockets={pockets.filter((p) => p.walletId === wallet.id)}
                       pocketBalances={pocketBalances}
+                      pocketOverdrafts={pocketOverdrafts}
                       orderMode={orderMode}
                       onEdit={() => navigate(`/wallet/edit/${wallet.id}`)}
+                      onShowOverdraft={(pocketName, total, diff) =>
+                        setOverdraftInfo({ pocketName, total, diff })
+                      }
                     />
                   ))}
                 </div>
@@ -261,6 +392,57 @@ export function WalletPage() {
           )}
         </div>
       </div>
+
+      <Dialog
+        open={!!overdraftInfo}
+        onOpenChange={(open) => !open && setOverdraftInfo(null)}
+      >
+        <DialogContent className="max-w-[320px] rounded-3xl p-6">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertCircle className="size-5" />
+              Overdraft Warning
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Pocket{" "}
+              <span className="font-bold text-foreground">
+                {overdraftInfo?.pocketName}
+              </span>{" "}
+              is projected to go below zero by the end of this month.
+            </p>
+            <div className="space-y-2 rounded-2xl bg-muted/50 p-4">
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">
+                  Upcoming Reminders:
+                </span>
+                <span className="font-bold">
+                  Rp {formatCurrency(overdraftInfo?.total || 0)}
+                </span>
+              </div>
+              <div className="flex justify-between text-xs">
+                <span className="text-muted-foreground">Shortfall:</span>
+                <span className="font-bold text-destructive">
+                  Rp {formatCurrency(overdraftInfo?.diff || 0)}
+                </span>
+              </div>
+            </div>
+            <p className="text-[11px] italic text-muted-foreground">
+              *Calculated based on unfinished scheduled transactions for the
+              current month.
+            </p>
+          </div>
+          <DialogFooter>
+            <Button
+              className="w-full rounded-xl font-bold"
+              onClick={() => setOverdraftInfo(null)}
+            >
+              Got it
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

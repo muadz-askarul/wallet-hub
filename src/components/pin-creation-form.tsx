@@ -147,23 +147,23 @@ export function PinCreationForm({
             key={num}
             type="button"
             onClick={() => handleNumberPress(num.toString())}
-            className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border border-border text-2xl font-medium transition-colors hover:bg-muted active:scale-95"
+            className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border border-border text-2xl font-medium transition-colors hover:bg-muted active:scale-95 bg-card text-card-foreground shadow-sm"
           >
             {num}
           </button>
         ))}
-        <div className="h-16 w-16" /> {/* Empty slot */}
+        <div className="h-20 w-20" /> {/* Empty slot */}
         <button
           type="button"
           onClick={() => handleNumberPress("0")}
-          className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full border border-border text-2xl font-medium transition-colors hover:bg-muted active:scale-95"
+          className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border border-border text-2xl font-medium transition-colors hover:bg-muted active:scale-95 bg-card text-card-foreground shadow-sm"
         >
           0
         </button>
         <button
           type="button"
           onClick={handleBackspace}
-          className="flex h-16 w-16 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted active:scale-95"
+          className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted active:scale-95"
         >
           <Delete className="h-8 w-8" />
         </button>

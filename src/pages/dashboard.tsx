@@ -12,6 +12,7 @@ import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { ChevronRight, Check } from "lucide-react"
+import { AutoTextSize } from "@/components/ui/auto-text-size"
 
 export function DashboardPage() {
   const [processingId, setProcessingId] = useState<string | null>(null)
@@ -168,10 +169,14 @@ export function DashboardPage() {
   return (
     <div>
       <div className="sticky top-0 z-10 bg-background px-6 pt-6 pb-2">
-        <div className="mt-4 mb-8 flex flex-col items-center justify-center">
-          <h2 className="text-5xl font-bold tracking-tight text-primary">
+        <div className="mt-4 mb-8 flex flex-col items-center justify-center text-center">
+          <AutoTextSize
+            className="font-bold tracking-tight text-white"
+            minSizeRem={1}
+            maxSizeRem={3}
+          >
             Rp {formatCurrency(data.total)}
-          </h2>
+          </AutoTextSize>
         </div>
 
         <div className="mb-8 flex h-14 w-full overflow-hidden rounded-xl border bg-card shadow-sm">
@@ -179,7 +184,7 @@ export function DashboardPage() {
             <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
               Assets
             </p>
-            <h2 className="text-sm leading-tight font-bold">
+            <h2 className="text-sm leading-tight font-bold text-primary">
               Rp {formatCurrency(data.assets)}
             </h2>
           </div>
@@ -187,7 +192,7 @@ export function DashboardPage() {
             <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
               Liabilities
             </p>
-            <h2 className="text-sm leading-tight font-bold">
+            <h2 className="text-sm leading-tight font-bold text-destructive">
               Rp {formatCurrency(data.liabilities)}
             </h2>
           </div>
@@ -200,66 +205,66 @@ export function DashboardPage() {
               <h3 className="text-base font-bold text-foreground">Reminders</h3>
             </div>
             <div className="-mx-6 flex snap-x snap-mandatory scroll-pr-6 scroll-pl-6 gap-3 overflow-x-auto scroll-smooth px-6 pb-2 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-              {data.enrichedReminders.map((reminder) => (
-                <div
-                  key={reminder.id}
-                  className="flex w-[180px] shrink-0 snap-start flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-sm"
-                >
-                  <div className="flex items-center gap-2">
-                    <div
-                      className="flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-                      style={{
-                        backgroundColor: reminder.categoryColor
-                          ? `${reminder.categoryColor}15`
-                          : "#6b728015",
-                      }}
-                    >
-                      {reminder.categoryIcon}
+              {[...data.enrichedReminders]
+                .sort((a, b) => a.nextDueDate - b.nextDueDate)
+                .map((reminder) => (
+                  <div
+                    key={reminder.id}
+                    className="flex w-[180px] shrink-0 snap-start flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-sm"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                        style={{
+                          backgroundColor: reminder.categoryColor
+                            ? `${reminder.categoryColor}15`
+                            : "#6b728015",
+                        }}
+                      >
+                        {reminder.categoryIcon}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs leading-tight font-bold text-foreground">
+                          {reminder.note || reminder.categoryName}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs leading-tight font-bold text-foreground">
-                        {reminder.note || reminder.categoryName}
-                      </p>
-                    </div>
-                  </div>
 
-                  <div className="flex items-center justify-between gap-1">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[10px] font-medium text-muted-foreground">
-                        {new Date(reminder.nextDueDate).toLocaleDateString(
-                          "id-ID",
-                          {
-                            day: "numeric",
-                            month: "short",
-                          }
+                    <div className="flex items-center justify-between gap-1">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[10px] font-medium text-muted-foreground">
+                          {new Date(reminder.nextDueDate).toLocaleDateString(
+                            "id-ID",
+                            {
+                              day: "numeric",
+                              month: "short",
+                            }
+                          )}
+                        </p>
+                        <p className="truncate text-[10px] font-bold text-foreground">
+                          Rp {formatCurrency(reminder.amount)}
+                        </p>
+                      </div>
+                      <Button
+                        size="icon"
+                        className="h-7 w-7 cursor-pointer rounded-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
+                        disabled={processingId === reminder.id}
+                        onClick={() =>
+                          handlePayReminder(
+                            reminder.id,
+                            reminder.note || "Reminder"
+                          )
+                        }
+                      >
+                        {processingId === reminder.id ? (
+                          "..."
+                        ) : (
+                          <Check className="size-3.5" />
                         )}
-                      </p>
-                      <p className="truncate text-[10px] font-bold text-foreground">
-                        Rp {formatCurrency(reminder.amount)}
-                      </p>
+                      </Button>
                     </div>
-                    <Button
-                      size="sm"
-                      className="h-7 cursor-pointer rounded-lg px-2.5 text-[10px] font-black transition-all hover:scale-[1.02] active:scale-[0.98]"
-                      disabled={processingId === reminder.id}
-                      onClick={() =>
-                        handlePayReminder(
-                          reminder.id,
-                          reminder.note || "Reminder"
-                        )
-                      }
-                    >
-                      {processingId === reminder.id ? (
-                        "..."
-                      ) : (
-                        <>
-                          Pay <Check className="ml-1 size-3" />
-                        </>
-                      )}
-                    </Button>
                   </div>
-                </div>
-              ))}
+                ))}
               {/* See All Card */}
               <Link
                 to="/reminders"

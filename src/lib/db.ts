@@ -125,6 +125,12 @@ const DEFAULT_EXPENSE_CATEGORIES: Omit<Category, "id">[] = [
   { name: "Household", type: "expense", icon: "🏠", color: "#14b8a650" },
   { name: "Gift", type: "expense", icon: "🎁", color: "#f43f5e50" },
   { name: "Other", type: "expense", icon: "📦", color: "#6b728050" },
+  {
+    name: "Balance Adjustment",
+    type: "expense",
+    icon: "⚖️",
+    color: "#00000000",
+  },
 ]
 
 const DEFAULT_INCOME_CATEGORIES: Omit<Category, "id">[] = [
@@ -133,6 +139,12 @@ const DEFAULT_INCOME_CATEGORIES: Omit<Category, "id">[] = [
   { name: "Allowance", type: "income", icon: "🎓", color: "#8b5cf650" },
   { name: "Bonus", type: "income", icon: "🎉", color: "#f59e0b50" },
   { name: "Other", type: "income", icon: "💰", color: "#6b728050" },
+  {
+    name: "Balance Adjustment",
+    type: "income",
+    icon: "⚖️",
+    color: "#00000000",
+  },
 ]
 
 export async function seedDefaultCategories() {

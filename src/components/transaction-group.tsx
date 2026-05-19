@@ -25,11 +25,11 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
       {/* Group Header */}
       <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-3">
         <div className="flex items-center gap-3">
-          <span className="text-3xl font-bold tracking-tighter">
+          <span className="text-base font-bold tracking-tight">
             {String(group.date.getDate()).padStart(2, "0")}
           </span>
           <div className="flex flex-col items-start leading-tight">
-            <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
               {group.date.toLocaleDateString("en-US", {
                 weekday: "short",
               })}
@@ -40,14 +40,14 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-4 text-sm font-medium">
+        <div className="flex items-center gap-3">
           {group.income > 0 && (
-            <AutoTextSize className="text-primary" maxSizeRem={0.875}>
+            <AutoTextSize className="text-primary font-bold" maxSizeRem={1} minSizeRem={0.75}>
               Rp {formatCurrency(group.income)}
             </AutoTextSize>
           )}
           {group.expense > 0 && (
-            <AutoTextSize className="text-destructive" maxSizeRem={0.875}>
+            <AutoTextSize className="text-destructive font-bold" maxSizeRem={1} minSizeRem={0.75}>
               Rp {formatCurrency(group.expense)}
             </AutoTextSize>
           )}
@@ -55,7 +55,7 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
       </div>
 
       {/* Transactions List */}
-      <div className="space-y-1 py-1">
+      <div className="space-y-0 py-1">
         {[...group.transactions]
           .sort((a, b) => b.date - a.date)
           .map((tx) => (
@@ -64,35 +64,35 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
               to={`/transactions/edit/${tx.id}`}
               className="flex items-center justify-between px-3 py-2 transition-colors hover:bg-muted/50"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-4">
-                <div className="flex w-28 shrink-0 items-center gap-2">
-                  <span className="text-lg">{tx.categoryIcon}</span>
-                  <span className="truncate text-sm text-muted-foreground">
-                    {tx.categoryName}
-                  </span>
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted/40 text-lg">
+                  {tx.categoryIcon}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate text-[15px] font-medium text-foreground">
+                  <span className="truncate text-[14px] font-semibold text-foreground">
                     {tx.note || tx.pocketName}
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">
+                  <span className="truncate text-[11px] text-muted-foreground">
                     {tx.note && tx.pocketName}
                   </span>
                 </div>
               </div>
-              <AutoTextSize
-                className={cn(
-                  "ml-3 shrink-0 font-medium",
-                  tx.type === "income"
-                    ? "text-primary"
-                    : tx.type === "expense"
-                      ? "text-destructive"
-                      : "text-foreground"
-                )}
-                maxSizeRem={0.9375}
-              >
-                Rp {formatCurrency(tx.amount)}
-              </AutoTextSize>
+              <div className="ml-3 max-w-[25%] shrink-0 text-right">
+                <AutoTextSize
+                  className={cn(
+                    "font-bold",
+                    tx.type === "income"
+                      ? "text-primary"
+                      : tx.type === "expense"
+                        ? "text-destructive"
+                        : "text-foreground"
+                  )}
+                  maxSizeRem={0.875}
+                  minSizeRem={0.6}
+                >
+                  Rp {formatCurrency(tx.amount)}
+                </AutoTextSize>
+              </div>
             </Link>
           ))}
       </div>

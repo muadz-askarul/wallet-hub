@@ -50,8 +50,12 @@ export function RemindersPage() {
   }
 
   // Filter reminders vs auto-repeat templates
-  const reminders = schedules?.filter((s) => s.type === "bill") || []
-  const templates = schedules?.filter((s) => s.type === "repeat") || []
+  const reminders = (schedules?.filter((s) => s.type === "bill") || []).sort(
+    (a, b) => a.nextDueDate - b.nextDueDate
+  )
+  const templates = (schedules?.filter((s) => s.type === "repeat") || []).sort(
+    (a, b) => a.nextDueDate - b.nextDueDate
+  )
 
   const formatDate = (timestamp: number) => {
     const d = new Date(timestamp)
@@ -216,8 +220,8 @@ export function RemindersPage() {
                             <Edit className="size-4" />
                           </Button>
                           <Button
-                            size="sm"
-                            className="h-8 cursor-pointer gap-1 rounded-lg px-2 text-xs"
+                            size="icon"
+                            className="h-8 w-8 cursor-pointer gap-1 rounded-lg"
                             disabled={processingId === reminder.id}
                             onClick={() =>
                               handleCompleteReminder(
@@ -229,10 +233,7 @@ export function RemindersPage() {
                             {processingId === reminder.id ? (
                               "..."
                             ) : (
-                              <>
-                                <Check className="size-3" />
-                                Pay
-                              </>
+                              <Check className="size-4" />
                             )}
                           </Button>
                         </div>
