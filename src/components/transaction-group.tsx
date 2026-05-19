@@ -29,7 +29,7 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
             {String(group.date.getDate()).padStart(2, "0")}
           </span>
           <div className="flex flex-col items-start leading-tight">
-            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium tracking-wider text-muted-foreground uppercase">
               {group.date.toLocaleDateString("en-US", {
                 weekday: "short",
               })}
@@ -42,12 +42,20 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
         </div>
         <div className="flex items-center gap-3">
           {group.income > 0 && (
-            <AutoTextSize className="text-primary font-bold" maxSizeRem={1} minSizeRem={0.75}>
+            <AutoTextSize
+              className="font-bold text-primary"
+              maxSizeRem={0.75}
+              minSizeRem={0.5}
+            >
               Rp {formatCurrency(group.income)}
             </AutoTextSize>
           )}
           {group.expense > 0 && (
-            <AutoTextSize className="text-destructive font-bold" maxSizeRem={1} minSizeRem={0.75}>
+            <AutoTextSize
+              className="font-bold text-destructive"
+              maxSizeRem={0.75}
+              minSizeRem={0.5}
+            >
               Rp {formatCurrency(group.expense)}
             </AutoTextSize>
           )}
@@ -77,7 +85,7 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
                   </span>
                 </div>
               </div>
-              <div className="ml-3 max-w-[25%] shrink-0 text-right">
+              <div className="max-w-[35%] shrink-0 text-right">
                 <AutoTextSize
                   className={cn(
                     "font-bold",
@@ -87,8 +95,8 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
                         ? "text-destructive"
                         : "text-foreground"
                   )}
-                  maxSizeRem={0.875}
-                  minSizeRem={0.6}
+                  maxSizeRem={0.75}
+                  minSizeRem={0.25}
                 >
                   Rp {formatCurrency(tx.amount)}
                 </AutoTextSize>
