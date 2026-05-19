@@ -17,7 +17,6 @@ import {
   Edit,
   MoreVertical,
   AlertCircle,
-  Calendar,
 } from "lucide-react"
 import {
   Dialog,
@@ -340,14 +339,6 @@ export function WalletPage() {
 
           {!orderMode && (
             <div className="flex items-center gap-1">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="size-9"
-                onClick={() => navigate("/reminders")}
-              >
-                <Calendar className="size-5" />
-              </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger
                   render={

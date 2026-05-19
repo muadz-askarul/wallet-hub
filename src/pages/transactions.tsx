@@ -304,16 +304,16 @@ export function TransactionsPage() {
             <span className="sr-only">Toggle Show All</span>
           </Button>
           <div className="mx-1 h-6 w-px bg-accent-foreground"></div>
-          <Link to="/bills">
-            <Button variant="ghost" size="icon" className="size-9">
+          <Button variant="ghost" size="icon" className="size-9">
+            <Link to="/reminders">
               <Repeat className="size-5" />
-            </Button>
-          </Link>
-          <Link to="/goals">
-            <Button variant="ghost" size="icon" className="size-9">
+            </Link>
+          </Button>
+          <Button variant="ghost" size="icon" className="size-9" disabled>
+            <Link to="/goals">
               <Target className="size-5" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </PageHeader>
 
