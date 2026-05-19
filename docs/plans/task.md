@@ -1,10 +1,11 @@
-# Comprehensive Updates Task Tracker
+# UI Refinements Task Tracker
 
 | Task | Status | Description |
 | :--- | :--- | :--- |
-| Task 1 | done | Rename Bill to Reminder |
-| Task 2 | done | Improve Amount Input UX |
-| Task 4 | done | Wallet Creation UX (Auto-focus) |
-| Task 5 | done | Smart Navigation History |
-| Task 6 | done | Dashboard Refinements |
-| Task 7 | in_progress | CSV Backup & Restore |
+| Task 1 | done | Dashboard UI Refinements |
+| Task 2 | done | Transaction Card Refinements |
+| Task 3 | done | PIN Form Light Mode Fixes |
+| Task 4 | in_progress | Wallet Page & Overdraft Features |
+| Task 5 | not_started | Reminders Page Refinements |
+| Task 6 | not_started | Numeric Input Decimal Support |
+| Task 7 | not_started | Verification |

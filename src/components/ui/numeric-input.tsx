@@ -36,16 +36,16 @@ export const NumericInput = React.forwardRef<
       if (val === undefined || val === null || val === "") return ""
       const num = typeof val === "number" ? val : parseFloat(val)
       if (isNaN(num)) return ""
-      
+
       // If ends with a decimal separator, we should keep it during typing
       const str = val.toString()
       const hasDecimal = str.includes(".") || str.includes(decimalSeparator)
-      
+
       if (hasDecimal) {
         const parts = str.split(/[.,]/)
         const integerPart = parts[0]
         const decimalPart = parts[1] || ""
-        
+
         const formattedInt = formatter.format(parseFloat(integerPart) || 0)
         // If we are currently typing decimal, the above format might round it if we just use num.
         // We want to preserve the decimal part as the user types it.
@@ -67,7 +67,7 @@ export const NumericInput = React.forwardRef<
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target.value
     const isNegative = input.startsWith("-")
-    
+
     // Allow only numbers and the decimal separator
     const cleanRegex = new RegExp(`[^0-9${decimalSeparator}]`, "g")
     const rawValue = input.replace(cleanRegex, "")
@@ -84,12 +84,18 @@ export const NumericInput = React.forwardRef<
 
     // For display, format the integer part and append decimal if present
     const formattedInt = formatter.format(parseInt(integerPart, 10) || 0)
-    const newDisplay = (isNegative ? "-" : "") + formattedInt + (decimalPart !== null ? decimalSeparator + decimalPart : "")
-    
+    const newDisplay =
+      (isNegative ? "-" : "") +
+      formattedInt +
+      (decimalPart !== null ? decimalSeparator + decimalPart : "")
+
     setDisplayValue(newDisplay)
 
     // For logical value, always use dot as decimal separator
-    const logicalValue = (isNegative ? "-" : "") + integerPart + (decimalPart !== null ? "." + decimalPart : "")
+    const logicalValue =
+      (isNegative ? "-" : "") +
+      integerPart +
+      (decimalPart !== null ? "." + decimalPart : "")
     onValueChange?.(logicalValue)
   }
 

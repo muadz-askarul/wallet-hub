@@ -428,7 +428,7 @@ export function WalletPage() {
                 </span>
               </div>
             </div>
-            <p className="text-[11px] italic text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground italic">
               *Calculated based on unfinished scheduled transactions for the
               current month.
             </p>

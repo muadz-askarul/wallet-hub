@@ -147,7 +147,7 @@ export function PinCreationForm({
             key={num}
             type="button"
             onClick={() => handleNumberPress(num.toString())}
-            className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border-2 border-slate-200 dark:border-slate-800 bg-card text-2xl font-bold text-foreground transition-all hover:bg-muted active:scale-95 shadow-sm"
+            className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border-2 border-slate-200 bg-card text-2xl font-bold text-foreground shadow-sm transition-all hover:bg-muted active:scale-95 dark:border-slate-800"
           >
             {num}
           </button>
@@ -156,7 +156,7 @@ export function PinCreationForm({
         <button
           type="button"
           onClick={() => handleNumberPress("0")}
-          className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border-2 border-slate-200 dark:border-slate-800 bg-card text-2xl font-bold text-foreground transition-all hover:bg-muted active:scale-95 shadow-sm"
+          className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-full border-2 border-slate-200 bg-card text-2xl font-bold text-foreground shadow-sm transition-all hover:bg-muted active:scale-95 dark:border-slate-800"
         >
           0
         </button>
