@@ -170,8 +170,8 @@ export function DashboardPage() {
         <div className="mt-4 mb-8 flex flex-col items-center justify-center text-center">
           <AutoTextSize
             className="font-bold tracking-tight text-white"
-            minSizeRem={0.75}
-            maxSizeRem={2.5}
+            minSizeRem={1}
+            maxSizeRem={3.5}
           >
             Rp {formatCurrency(data.total)}
           </AutoTextSize>
@@ -208,7 +208,7 @@ export function DashboardPage() {
                 .map((reminder) => (
                   <div
                     key={reminder.id}
-                    className="flex w-45 shrink-0 snap-start flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-sm"
+                    className="flex w-[180px] shrink-0 snap-start flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-sm"
                   >
                     <div className="flex items-center gap-2">
                       <div
@@ -266,7 +266,7 @@ export function DashboardPage() {
               {/* See All Card */}
               <Link
                 to="/reminders"
-                className="flex w-30 shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed bg-muted/30 transition-colors hover:bg-muted/50"
+                className="flex w-[120px] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed bg-muted/30 transition-colors hover:bg-muted/50"
               >
                 <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <ChevronRight className="size-5" />
