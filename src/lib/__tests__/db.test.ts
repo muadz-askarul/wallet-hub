@@ -15,6 +15,7 @@ describe("Database Initialization", () => {
     const wallet: import("../db").Wallet = {
       id: "1",
       name: "Test",
+      type: "normal",
       createdAt: Date.now(),
       order: 0,
     }

@@ -37,6 +37,8 @@ import {
   SortablePocketRow,
 } from "@/components/sortable-pocket-row"
 
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+
 export function WalletFormPage() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -50,6 +52,7 @@ export function WalletFormPage() {
   )
 
   const [walletName, setWalletName] = useState("")
+  const [walletType, setWalletType] = useState<"normal" | "loan">("normal")
   const [draftPockets, setDraftPockets] = useState<DraftPocket[]>([])
   const [deletedPocketIds, setDeletedPocketIds] = useState<string[]>([])
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -76,6 +79,7 @@ export function WalletFormPage() {
       const wallet = await db.wallets.get(id)
       if (wallet) {
         setWalletName(wallet.name)
+        setWalletType(wallet.type || "normal")
         const ps = await db.pockets
           .where("walletId")
           .equals(id)
@@ -156,9 +160,9 @@ export function WalletFormPage() {
     try {
       let walletId = id || ""
       if (id) {
-        await updateWallet(id, { name: walletName })
+        await updateWallet(id, { name: walletName, type: walletType })
       } else {
-        const newWallet = await createWallet(walletName)
+        const newWallet = await createWallet(walletName, walletType)
         walletId = newWallet.id
         await db.wallets.update(newWallet.id, { order: wallets?.length || 0 })
       }
@@ -248,6 +252,24 @@ export function WalletFormPage() {
               placeholder="e.g. Bank BCA"
               className="h-11 rounded-xl"
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label>Wallet Type</Label>
+            <Tabs
+              value={walletType}
+              onValueChange={(val) => setWalletType(val as "normal" | "loan")}
+              className="w-full"
+            >
+              <TabsList className="grid w-full grid-cols-2 rounded-xl">
+                <TabsTrigger value="normal" className="rounded-lg">
+                  Normal
+                </TabsTrigger>
+                <TabsTrigger value="loan" className="rounded-lg">
+                  Loan
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
 
           <div className="space-y-3">

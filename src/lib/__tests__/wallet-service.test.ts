@@ -19,6 +19,7 @@ describe("Wallet Service", () => {
   it("should create a wallet and a default pocket", async () => {
     const wallet = await createWallet("Cash")
     expect(wallet.name).toBe("Cash")
+    expect(wallet.type).toBe("normal")
 
     const pockets = await db.pockets
       .where("walletId")
@@ -26,6 +27,12 @@ describe("Wallet Service", () => {
       .toArray()
     expect(pockets.length).toBe(1)
     expect(pockets[0].name).toBe("Cash's Pocket")
+  })
+
+  it("should create a loan wallet", async () => {
+    const wallet = await createWallet("Car Loan", "loan")
+    expect(wallet.name).toBe("Car Loan")
+    expect(wallet.type).toBe("loan")
   })
 
   it("updates a wallet", async () => {

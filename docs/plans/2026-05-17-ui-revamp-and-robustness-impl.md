@@ -14,7 +14,7 @@
 
 ---
 
-### Task 1: Create AutoTextSize Component
+### Task 1: Create AutoTextSize Component (This component is deleted and replaced by auto-text-size library)
 
 **Files:**
 

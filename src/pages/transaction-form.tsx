@@ -13,7 +13,7 @@ import { ChevronLeft, ChevronRight, Trash, Repeat } from "lucide-react"
 import { PocketSelectionSheet } from "@/components/pocket-selection-sheet"
 import { CategorySelectionSheet } from "@/components/category-selection-sheet"
 import { PageHeader } from "@/components/ui/page-header"
-import { AutoTextSize } from "@/components/ui/auto-text-size"
+import { AutoTextSize } from "auto-text-size"
 import {
   Drawer,
   DrawerContent,
@@ -64,15 +64,18 @@ export function TransactionFormPage({
   const [recurringType, setRecurringType] = useState<"bill" | "repeat">(
     "repeat"
   )
-  const [recurringPeriod, setRecurringPeriod] = useState<string>("None")
+  const [recurringPeriod, setRecurringPeriod] = useState<
+    Schedule["period"] | "None"
+  >("None")
   const [endDateStr, setEndDateStr] = useState("")
 
   // Draft states for the sheet
   const [draftRecurringType, setDraftRecurringType] = useState<
     "bill" | "repeat"
   >("repeat")
-  const [draftRecurringPeriod, setDraftRecurringPeriod] =
-    useState<string>("None")
+  const [draftRecurringPeriod, setDraftRecurringPeriod] = useState<
+    Schedule["period"] | "None"
+  >("None")
   const [draftEndDateStr, setDraftEndDateStr] = useState("")
 
   const isRecurring = recurringPeriod !== "None" || !!isScheduleMode
@@ -186,7 +189,7 @@ export function TransactionFormPage({
         const selectedDate = new Date(date)
         const scheduleData = {
           type: recurringType,
-          period: recurringPeriod as any,
+          period: recurringPeriod as Schedule["period"],
           amount,
           note: note.trim() || undefined,
           pocketId: pocketId!,
@@ -250,7 +253,7 @@ export function TransactionFormPage({
           const schedule: Schedule = {
             id: crypto.randomUUID(),
             type: recurringType,
-            period: recurringPeriod as any,
+            period: recurringPeriod as Schedule["period"],
             amount,
             note: note.trim() || undefined,
             pocketId: pocketId!,
@@ -377,8 +380,8 @@ export function TransactionFormPage({
               <div className="flex items-center justify-between gap-2 border-b pb-2">
                 <AutoTextSize
                   className="shrink-0 font-bold text-foreground"
-                  maxSizeRem={1.5}
-                  minSizeRem={0.8}
+                  maxFontSizePx={24}
+                  minFontSizePx={8}
                 >
                   Rp
                 </AutoTextSize>
@@ -632,7 +635,10 @@ export function TransactionFormPage({
                   </label>
                   <select
                     value={draftRecurringPeriod}
-                    onChange={(e) => setDraftRecurringPeriod(e.target.value)}
+                    onChange={(e) =>
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      setDraftRecurringPeriod(e.target.value as any)
+                    }
                     className="flex h-12 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
                   >
                     {[

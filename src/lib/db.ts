@@ -3,6 +3,7 @@ import Dexie, { type EntityTable } from "dexie"
 export interface Wallet {
   id: string
   name: string
+  type: "normal" | "loan"
   icon?: string
   createdAt: number
   order: number
@@ -107,6 +108,10 @@ db.version(3).stores({
 
 db.version(4).stores({
   schedules: "id, type, isActive, nextDueDate, pocketId",
+})
+
+db.version(5).stores({
+  wallets: "id, name, order, type",
 })
 
 // Seed default categories on first run

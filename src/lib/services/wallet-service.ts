@@ -2,13 +2,21 @@ import { db, type Wallet, type Pocket } from "../db"
 
 export async function createWallet(
   name: string,
+  type: "normal" | "loan" = "normal",
   icon?: string
 ): Promise<Wallet> {
   const walletId = crypto.randomUUID()
   const pocketId = crypto.randomUUID()
   const now = Date.now()
 
-  const wallet: Wallet = { id: walletId, name, icon, createdAt: now, order: 0 }
+  const wallet: Wallet = {
+    id: walletId,
+    name,
+    type,
+    icon,
+    createdAt: now,
+    order: 0,
+  }
   const pocket: Pocket = {
     id: pocketId,
     walletId,

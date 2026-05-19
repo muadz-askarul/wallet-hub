@@ -12,7 +12,7 @@ import { Link } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { ChevronRight, Check } from "lucide-react"
-import { AutoTextSize } from "@/components/ui/auto-text-size"
+import { AutoTextSize } from "auto-text-size"
 
 export function DashboardPage() {
   const [processingId, setProcessingId] = useState<string | null>(null)
@@ -29,8 +29,16 @@ export function DashboardPage() {
       for (const pocket of pockets) {
         if (pocket.deletedAt) continue
         const balance = await getPocketBalance(pocket.id)
-        if (balance >= 0) assets += balance
-        else liabilities += Math.abs(balance)
+        const wallet = wallets.find((w) => w.id === pocket.walletId)
+        const isLoan = wallet?.type === "loan"
+
+        if (isLoan) {
+          if (balance >= 0) liabilities += balance
+          else assets += Math.abs(balance)
+        } else {
+          if (balance >= 0) assets += balance
+          else liabilities += Math.abs(balance)
+        }
       }
 
       // Load upcoming reminders within 1 month from today (by calendar date)
@@ -167,12 +175,8 @@ export function DashboardPage() {
   return (
     <div>
       <div className="sticky top-0 z-10 bg-background px-6 pt-6 pb-2">
-        <div className="mt-4 mb-8 flex flex-col items-center justify-center text-center">
-          <AutoTextSize
-            className="font-bold tracking-tight text-white"
-            minSizeRem={1}
-            maxSizeRem={3.5}
-          >
+        <div className="mt-4 mb-8 flex flex-col items-center justify-center text-center font-bold tracking-tight text-foreground">
+          <AutoTextSize mode="oneline" minFontSizePx={16} maxFontSizePx={56}>
             Rp {formatCurrency(data.total)}
           </AutoTextSize>
         </div>
@@ -208,7 +212,7 @@ export function DashboardPage() {
                 .map((reminder) => (
                   <div
                     key={reminder.id}
-                    className="flex w-[180px] shrink-0 snap-start flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-sm"
+                    className="flex w-45 shrink-0 snap-start flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-sm"
                   >
                     <div className="flex items-center gap-2">
                       <div
@@ -266,7 +270,7 @@ export function DashboardPage() {
               {/* See All Card */}
               <Link
                 to="/reminders"
-                className="flex w-[120px] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed bg-muted/30 transition-colors hover:bg-muted/50"
+                className="flex w-30 shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed bg-muted/30 transition-colors hover:bg-muted/50"
               >
                 <div className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-primary">
                   <ChevronRight className="size-5" />

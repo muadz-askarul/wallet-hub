@@ -43,13 +43,16 @@ import {
 } from "@dnd-kit/sortable"
 import { CSS, type Transform } from "@dnd-kit/utilities"
 import { PageHeader } from "@/components/ui/page-header"
-import { AutoTextSize } from "@/components/ui/auto-text-size"
+import { AutoTextSize } from "auto-text-size"
+
+import { Badge } from "@/components/ui/badge"
 
 // ─── Sortable Wallet Card ──────────────────────────────────────────────────────
 
 interface SortableWalletProps {
   walletId: string
   walletName: string
+  walletType?: "normal" | "loan"
   walletBalance: number
   pockets: { id: string; name: string; walletId: string }[]
   pocketBalances: Record<string, number>
@@ -62,6 +65,7 @@ interface SortableWalletProps {
 function SortableWallet({
   walletId,
   walletName,
+  walletType,
   walletBalance,
   pockets,
   pocketBalances,
@@ -98,14 +102,27 @@ function SortableWallet({
         )}
 
         <div className="flex flex-1 items-center justify-between">
-          <h3 className="text-lg font-semibold">{walletName}</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-lg font-semibold">{walletName}</h3>
+            {walletType === "loan" && (
+              <Badge variant="secondary" className="rounded-lg px-1.5 py-0">
+                Loan
+              </Badge>
+            )}
+          </div>
           <p
             className={cn(
               "font-semibold",
-              walletBalance < 0 ? "text-destructive" : "text-muted-foreground"
+              walletType === "loan"
+                ? walletBalance > 0
+                  ? "text-destructive"
+                  : "text-primary"
+                : walletBalance < 0
+                  ? "text-destructive"
+                  : "text-muted-foreground"
             )}
           >
-            Rp {formatCurrency(walletBalance)}
+            Rp {formatCurrency(Math.abs(walletBalance))}
           </p>
         </div>
 
@@ -138,7 +155,7 @@ function SortableWallet({
                 >
                   {pocket.name}
                 </Link>
-                {overdraft && (
+                {overdraft.total !== 0 && (
                   <button
                     onClick={() =>
                       onShowOverdraft(
@@ -154,13 +171,19 @@ function SortableWallet({
                 )}
               </div>
               <AutoTextSize
-                maxSizeRem={0.875}
+                maxFontSizePx={14}
                 className={cn(
                   "ml-2 text-xs font-medium",
-                  balance < 0 ? "text-destructive" : "text-foreground"
+                  walletType === "loan"
+                    ? balance > 0
+                      ? "text-destructive"
+                      : "text-primary"
+                    : balance < 0
+                      ? "text-destructive"
+                      : "text-foreground"
                 )}
               >
-                Rp {formatCurrency(balance)}
+                Rp {formatCurrency(Math.abs(balance))}
               </AutoTextSize>
             </div>
           )
@@ -241,13 +264,12 @@ export function WalletPage() {
           }, 0)
 
           const totalIncoming = schedules.reduce((acc, s) => {
-            if (s.pocketId === pocket.id && s.transactionType === "income") {
-              return acc + s.amount
-            }
-            if (
+            const isIncome =
+              s.pocketId === pocket.id && s.transactionType === "income"
+            const isTransferIn =
               s.destinationPocketId === pocket.id &&
               s.transactionType === "transfer"
-            ) {
+            if (isTransferIn || isIncome) {
               return acc + s.amount
             }
             return acc
@@ -383,6 +405,7 @@ export function WalletPage() {
                       key={wallet.id}
                       walletId={wallet.id}
                       walletName={wallet.name}
+                      walletType={wallet.type}
                       walletBalance={walletBalances[wallet.id] || 0}
                       pockets={pockets.filter((p) => p.walletId === wallet.id)}
                       pocketBalances={pocketBalances}
@@ -426,13 +449,13 @@ export function WalletPage() {
                   Upcoming Reminders:
                 </span>
                 <span className="font-bold">
-                  Rp {formatCurrency(overdraftInfo?.total || 0)}
+                  Rp {formatCurrency(Math.abs(overdraftInfo?.total || 0))}
                 </span>
               </div>
               <div className="flex justify-between text-xs">
                 <span className="text-muted-foreground">Shortfall:</span>
                 <span className="font-bold text-destructive">
-                  Rp {formatCurrency(overdraftInfo?.diff || 0)}
+                  Rp {formatCurrency(Math.abs(overdraftInfo?.diff || 0))}
                 </span>
               </div>
             </div>

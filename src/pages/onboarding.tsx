@@ -172,6 +172,7 @@ export function OnboardingPage({ storageError }: { storageError?: boolean }) {
         await db.wallets.add({
           id: localW.id,
           name: localW.name.trim(),
+          type: "normal",
           createdAt: Date.now(),
           order: walletOrder++,
         })
