@@ -16,7 +16,10 @@ import {
   type EnrichedTransaction,
 } from "@/components/transaction-group"
 import { PageHeader } from "@/components/ui/page-header"
-import { getPocketOverdraft, type OverdraftInfo } from "@/lib/services/pocket-service"
+import {
+  getPocketOverdraft,
+  type OverdraftInfo,
+} from "@/lib/services/pocket-service"
 import { PocketOverdraftBanner } from "@/components/pocket-overdraft-banner"
 
 interface EnrichedTransactionGroup {
@@ -178,7 +181,11 @@ export function TransactionsPage() {
       }
     },
     [currentDate, showAll, pocketIdFilter],
-    { groups: [] as EnrichedTransactionGroup[], activePocket: undefined, overdraft: null }
+    {
+      groups: [] as EnrichedTransactionGroup[],
+      activePocket: undefined,
+      overdraft: null,
+    }
   )
 
   const { groups = [], activePocket, overdraft } = data || {}
@@ -326,7 +333,7 @@ export function TransactionsPage() {
       </PageHeader>
 
       <div>
-        <div className="sticky top-16 z-10 space-y-4 bg-background/95 p-4 pb-2 backdrop-blur supports-backdrop-filter:bg-background/60">
+        <div className="sticky top-16 z-10 space-y-2 bg-background/95 p-4 pb-2 backdrop-blur supports-backdrop-filter:bg-background/60">
           {/* Pocket Filter Chip */}
           {activePocket && (
             <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm">
@@ -357,8 +364,6 @@ export function TransactionsPage() {
           {/* Overdraft Banner */}
           {activePocket && overdraft && !showAll && (
             <PocketOverdraftBanner
-              pocketName={activePocket.name}
-              monthName={currentDate.toLocaleDateString("en-US", { month: "long" })}
               total={overdraft.total}
               diff={overdraft.diff}
             />
