@@ -115,7 +115,7 @@ export function TransactionFormPage({
           }
         } else {
           toast.error("Schedule not found")
-          navigate("/reminders")
+          navigate(-1)
         }
       }
       loadSchedule()
@@ -135,7 +135,7 @@ export function TransactionFormPage({
         setNote(tx.note || "")
       } else {
         toast.error("Transaction not found")
-        navigate("/transactions")
+        navigate(-1)
       }
     }
     loadTx()
@@ -212,7 +212,7 @@ export function TransactionFormPage({
           })
           toast.success("Recurring schedule created")
         }
-        navigate("/reminders")
+        navigate(-1)
         return
       }
 
@@ -274,7 +274,7 @@ export function TransactionFormPage({
           )
 
           if (recurringType === "bill") {
-            navigate("/reminders")
+            navigate(-1)
             return
           }
         } else {
@@ -306,7 +306,7 @@ export function TransactionFormPage({
       try {
         await db.schedules.delete(scheduleId)
         toast.success("Schedule deleted")
-        navigate("/bills")
+        navigate(-1)
       } catch {
         toast.error("Failed to delete schedule")
       }
@@ -317,7 +317,7 @@ export function TransactionFormPage({
     try {
       await db.transactions.delete(id)
       toast.success("Transaction deleted")
-      navigate("/transactions")
+      navigate(-1)
     } catch {
       toast.error("Failed to delete transaction")
     }

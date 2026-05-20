@@ -438,9 +438,7 @@ export function WalletPage() {
             </p>
             <div className="space-y-2 rounded-2xl bg-muted/50 p-4">
               <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">
-                  Upcoming Reminders:
-                </span>
+                <span className="text-muted-foreground">Upcoming:</span>
                 <span className="font-bold">
                   Rp {formatCurrency(Math.abs(overdraftInfo?.total || 0))}
                 </span>

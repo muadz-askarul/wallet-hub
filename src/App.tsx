@@ -11,6 +11,7 @@ import { ChangePinPage } from "./pages/change-pin"
 import { OnboardingPage } from "./pages/onboarding"
 import { LockScreenOverlay } from "@/components/lock-screen-overlay"
 import { AppLockProvider, useAppLock } from "@/lib/providers/app-lock-provider"
+import { GoalsPage } from "./pages/goals"
 
 function AppContent() {
   const { isOnboarded, isLocked, isStorageAvailable, isInitialized } =
@@ -53,6 +54,7 @@ function AppContent() {
           element={<TransactionFormPage isScheduleMode />}
         />
         <Route path="wallet" element={<WalletPage />} />
+        <Route path="goals" element={<GoalsPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="settings/change-pin" element={<ChangePinPage />} />
       </Route>
