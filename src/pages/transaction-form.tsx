@@ -290,7 +290,7 @@ export function TransactionFormPage({
       if (isContinue) {
         setAmount(undefined)
         setNote("")
-        setDate(now())
+        // Do not reset date so the next transaction defaults to the same date/time
         setRecurringPeriod("None")
         setEndDateStr("")
 
