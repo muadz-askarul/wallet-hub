@@ -22,7 +22,12 @@ export function DashboardTotalConfigPage() {
     }
   })
 
-  const { wallets = [], pockets = [], excludedPocketIds = [], excludedWalletIds = [] } = data || {}
+  const {
+    wallets = [],
+    pockets = [],
+    excludedPocketIds = [],
+    excludedWalletIds = [],
+  } = data || {}
 
   const toggleWallet = async (walletId: string, isExcluded: boolean) => {
     const walletPockets = pockets.filter((p) => p.walletId === walletId)
@@ -57,7 +62,9 @@ export function DashboardTotalConfigPage() {
     // Check if we should update the wallet status
     const pocket = pockets.find((p) => p.id === pocketId)
     if (pocket) {
-      const walletPockets = pockets.filter((p) => p.walletId === pocket.walletId)
+      const walletPockets = pockets.filter(
+        (p) => p.walletId === pocket.walletId
+      )
       const allPocketsExcluded = walletPockets.every((p) =>
         newExcludedPocketIds.includes(p.id)
       )
@@ -66,9 +73,15 @@ export function DashboardTotalConfigPage() {
       )
 
       let newExcludedWalletIds = [...excludedWalletIds]
-      if (allPocketsExcluded && !newExcludedWalletIds.includes(pocket.walletId)) {
+      if (
+        allPocketsExcluded &&
+        !newExcludedWalletIds.includes(pocket.walletId)
+      ) {
         newExcludedWalletIds.push(pocket.walletId)
-      } else if (anyPocketIncluded && newExcludedWalletIds.includes(pocket.walletId)) {
+      } else if (
+        anyPocketIncluded &&
+        newExcludedWalletIds.includes(pocket.walletId)
+      ) {
         newExcludedWalletIds = newExcludedWalletIds.filter(
           (id) => id !== pocket.walletId
         )
@@ -98,9 +111,9 @@ export function DashboardTotalConfigPage() {
       </PageHeader>
 
       <div className="p-4">
-        <p className="mb-6 text-sm text-muted-foreground leading-relaxed">
-          Select which wallets and pockets should contribute to the total balance
-          shown on your dashboard.
+        <p className="mb-6 text-sm leading-relaxed text-muted-foreground">
+          Select which wallets and pockets should contribute to the total
+          balance shown on your dashboard.
         </p>
 
         <div className="space-y-6">
@@ -110,16 +123,18 @@ export function DashboardTotalConfigPage() {
               className="overflow-hidden rounded-xl border bg-card shadow-sm"
             >
               {/* Wallet Row */}
-              <div className="flex items-center justify-between bg-muted/30 px-4 py-3 border-b">
+              <div className="flex items-center justify-between border-b bg-muted/30 px-4 py-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex size-8 items-center justify-center rounded-full bg-background border">
+                  <div className="flex size-8 items-center justify-center rounded-full border bg-background">
                     <Wallet className="size-4 text-muted-foreground" />
                   </div>
                   <span className="text-sm font-bold">{wallet.name}</span>
                 </div>
                 <Switch
                   checked={!excludedWalletIds.includes(wallet.id)}
-                  onCheckedChange={(checked) => toggleWallet(wallet.id, !checked)}
+                  onCheckedChange={(checked) =>
+                    toggleWallet(wallet.id, !checked)
+                  }
                 />
               </div>
 

@@ -179,7 +179,7 @@ export function RemindersPage() {
                               🔁
                             </div>
                           )}
-                          <span className="text-[8px] font-bold leading-none text-muted-foreground uppercase">
+                          <span className="text-[8px] leading-none font-bold text-muted-foreground uppercase">
                             {reminder.period}
                           </span>
                         </div>
@@ -305,7 +305,7 @@ export function RemindersPage() {
                               🔁
                             </div>
                           )}
-                          <span className="text-[8px] font-bold leading-none text-muted-foreground uppercase">
+                          <span className="text-[8px] leading-none font-bold text-muted-foreground uppercase">
                             {template.period}
                           </span>
                         </div>

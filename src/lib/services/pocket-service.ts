@@ -11,7 +11,7 @@ export async function getPocketOverdraft(
   targetDate: Date
 ): Promise<OverdraftInfo | null> {
   const balance = await getPocketBalance(pocketId)
-  
+
   const endOfMonth = new Date(
     targetDate.getFullYear(),
     targetDate.getMonth() + 1,
@@ -39,11 +39,9 @@ export async function getPocketOverdraft(
   }, 0)
 
   const totalIncoming = schedules.reduce((acc, s) => {
-    const isIncome =
-      s.pocketId === pocketId && s.transactionType === "income"
+    const isIncome = s.pocketId === pocketId && s.transactionType === "income"
     const isTransferIn =
-      s.destinationPocketId === pocketId &&
-      s.transactionType === "transfer"
+      s.destinationPocketId === pocketId && s.transactionType === "transfer"
     if (isTransferIn || isIncome) {
       return acc + s.amount
     }
