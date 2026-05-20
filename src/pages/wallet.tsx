@@ -94,7 +94,7 @@ function SortableWallet({
 
         <div className="flex flex-1 items-center justify-between">
           <div className="flex items-center gap-2">
-            <h3 className="text-lg font-semibold">{walletName}</h3>
+            <h3 className="text-sm font-semibold">{walletName}</h3>
             {walletType === "loan" && (
               <Badge variant="secondary" className="rounded-lg px-1.5 py-0">
                 Loan
@@ -103,7 +103,7 @@ function SortableWallet({
           </div>
           <p
             className={cn(
-              "font-semibold",
+              "text-sm font-semibold",
               walletType === "loan"
                 ? walletBalance > 0
                   ? "text-destructive"
@@ -158,7 +158,7 @@ function SortableWallet({
               <AutoTextSize
                 maxFontSizePx={14}
                 className={cn(
-                  "ml-2 text-xs font-medium",
+                  "ml-2 text-sm font-medium",
                   walletType === "loan"
                     ? balance > 0
                       ? "text-destructive"
