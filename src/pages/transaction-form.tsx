@@ -408,23 +408,35 @@ export function TransactionFormPage({
                   placeholder="0"
                 />
                 {(!id || isScheduleMode) && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    className={cn(
-                      "ml-2 h-10 w-10 shrink-0 rounded-xl",
-                      isRecurring && "text-primary"
-                    )}
-                    onClick={handleOpenRepeatSheet}
-                  >
-                    <Repeat
+                  <div className="flex flex-col items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
                       className={cn(
-                        "size-5",
-                        isRecurring && "animate-spin-once"
+                        "h-10 w-10 shrink-0 rounded-xl",
+                        isRecurring && "text-primary"
                       )}
-                    />
-                  </Button>
+                      onClick={handleOpenRepeatSheet}
+                    >
+                      <Repeat
+                        className={cn(
+                          "size-5",
+                          isRecurring && "animate-spin-once"
+                        )}
+                      />
+                    </Button>
+                    {isRecurring && (
+                      <div className="flex flex-col items-center text-[10px] font-medium leading-tight text-primary">
+                        <span className="capitalize">
+                          {recurringType === "bill" ? "reminder" : "repeat"}
+                        </span>
+                        <span className="whitespace-nowrap">
+                          {recurringPeriod}
+                        </span>
+                      </div>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
