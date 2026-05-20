@@ -427,7 +427,7 @@ export function TransactionFormPage({
                       />
                     </Button>
                     {isRecurring && (
-                      <div className="flex flex-col items-center text-[10px] font-medium leading-tight text-primary">
+                      <div className="flex flex-col items-center text-[10px] leading-tight font-medium text-primary">
                         <span className="capitalize">
                           {recurringType === "bill" ? "reminder" : "repeat"}
                         </span>

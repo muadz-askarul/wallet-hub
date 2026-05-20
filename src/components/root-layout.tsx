@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react"
-import { Outlet, Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
+import {
+  Outlet,
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom"
 import {
   BottomNavigationBar,
   BottomNavigationItem,
