@@ -16,6 +16,8 @@ import {
   type EnrichedTransaction,
 } from "@/components/transaction-group"
 import { PageHeader } from "@/components/ui/page-header"
+import { getPocketOverdraft, type OverdraftInfo } from "@/lib/services/pocket-service"
+import { PocketOverdraftBanner } from "@/components/pocket-overdraft-banner"
 
 interface EnrichedTransactionGroup {
   date: Date
@@ -164,16 +166,22 @@ export function TransactionsPage() {
         ? pockets.find((p) => p.id === pocketIdFilter)
         : undefined
 
+      let overdraft: OverdraftInfo | null = null
+      if (activePocket && !showAll) {
+        overdraft = await getPocketOverdraft(activePocket.id, currentDate)
+      }
+
       return {
         groups: transactionGroups,
         activePocket,
+        overdraft,
       }
     },
     [currentDate, showAll, pocketIdFilter],
-    { groups: [] as EnrichedTransactionGroup[], activePocket: undefined }
+    { groups: [] as EnrichedTransactionGroup[], activePocket: undefined, overdraft: null }
   )
 
-  const { groups = [], activePocket } = data || {}
+  const { groups = [], activePocket, overdraft } = data || {}
 
   const summary = useMemo(() => {
     const income = groups.reduce((s, g) => s + g.income, 0)
@@ -344,6 +352,16 @@ export function TransactionsPage() {
                 Clear Filter
               </Button>
             </div>
+          )}
+
+          {/* Overdraft Banner */}
+          {activePocket && overdraft && !showAll && (
+            <PocketOverdraftBanner
+              pocketName={activePocket.name}
+              monthName={currentDate.toLocaleDateString("en-US", { month: "long" })}
+              total={overdraft.total}
+              diff={overdraft.diff}
+            />
           )}
 
           {/* Monthly Summary Card */}
