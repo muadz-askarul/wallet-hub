@@ -4,6 +4,7 @@ import { formatCurrency, cn } from "@/lib/utils"
 import { db } from "@/lib/db"
 import { Link, useNavigate } from "react-router-dom"
 import { getPocketBalance } from "@/lib/services/transaction-service"
+import { getPocketOverdraft, type OverdraftInfo } from "@/lib/services/pocket-service"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -18,13 +19,6 @@ import {
   MoreVertical,
   AlertCircle,
 } from "lucide-react"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog"
 import {
   DndContext,
   closestCenter,
@@ -55,10 +49,9 @@ interface SortableWalletProps {
   walletBalance: number
   pockets: { id: string; name: string; walletId: string }[]
   pocketBalances: Record<string, number>
-  pocketOverdrafts: Record<string, { total: number; diff: number }>
+  pocketOverdrafts: Record<string, OverdraftInfo>
   orderMode: boolean
   onEdit: () => void
-  onShowOverdraft: (pocketName: string, total: number, diff: number) => void
 }
 
 function SortableWallet({
@@ -71,7 +64,6 @@ function SortableWallet({
   pocketOverdrafts,
   orderMode,
   onEdit,
-  onShowOverdraft,
 }: SortableWalletProps) {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: walletId })
@@ -154,22 +146,14 @@ function SortableWallet({
                 >
                   {pocket.name}
                 </Link>
-                {overdraft &&
-                  overdraft?.total !== 0 &&
-                  overdraft?.diff !== 0 && (
-                    <button
-                      onClick={() =>
-                        onShowOverdraft(
-                          pocket.name,
-                          overdraft?.total,
-                          overdraft?.diff
-                        )
-                      }
-                      className="shrink-0 animate-pulse text-destructive"
-                    >
-                      <AlertCircle className="size-4" />
-                    </button>
-                  )}
+                {overdraft && (
+                  <Link
+                    to={`/transactions?pocketId=${pocket.id}`}
+                    className="shrink-0 animate-pulse text-destructive"
+                  >
+                    <AlertCircle className="size-4" />
+                  </Link>
+                )}
               </div>
               <AutoTextSize
                 maxFontSizePx={14}
@@ -208,11 +192,6 @@ const restrictToVerticalAxis = ({ transform }: { transform: Transform }) => ({
 
 export function WalletPage() {
   const navigate = useNavigate()
-  const [overdraftInfo, setOverdraftInfo] = useState<{
-    pocketName: string
-    total: number
-    diff: number
-  } | null>(null)
 
   const { wallets, pockets, pocketBalances, walletBalances, pocketOverdrafts } =
     useLiveQuery(
@@ -225,64 +204,20 @@ export function WalletPage() {
           .then((ps) => ps.sort((a, b) => (a.order ?? 0) - (b.order ?? 0)))
         const pb: Record<string, number> = {}
         const wb: Record<string, number> = {}
-        const po: Record<string, { total: number; diff: number }> = {}
+        const po: Record<string, OverdraftInfo> = {}
 
         for (const wallet of w) wb[wallet.id] = 0
 
-        // Get current date boundaries
         const now = new Date()
-        const endOfMonth = new Date(
-          now.getFullYear(),
-          now.getMonth() + 1,
-          0,
-          23,
-          59,
-          59,
-          999
-        ).getTime()
-
-        const schedules = await db.schedules
-          .where("isActive")
-          .equals(1)
-          .and((s) => s.nextDueDate <= endOfMonth)
-          .toArray()
 
         for (const pocket of p) {
           const balance = await getPocketBalance(pocket.id)
           pb[pocket.id] = balance
           if (wb[pocket.walletId] !== undefined) wb[pocket.walletId] += balance
 
-          // Overdraft calculation: balance + incoming - outgoing schedules this month
-          const totalOutgoing = schedules.reduce((acc, s) => {
-            if (
-              s.pocketId === pocket.id &&
-              (s.transactionType === "expense" ||
-                s.transactionType === "transfer")
-            ) {
-              return acc + s.amount
-            }
-            return acc
-          }, 0)
-
-          const totalIncoming = schedules.reduce((acc, s) => {
-            const isIncome =
-              s.pocketId === pocket.id && s.transactionType === "income"
-            const isTransferIn =
-              s.destinationPocketId === pocket.id &&
-              s.transactionType === "transfer"
-            if (isTransferIn || isIncome) {
-              return acc + s.amount
-            }
-            return acc
-          }, 0)
-
-          const projectedBalance = balance + totalIncoming - totalOutgoing
-
-          if (projectedBalance < 0) {
-            po[pocket.id] = {
-              total: totalOutgoing - totalIncoming,
-              diff: Math.abs(projectedBalance),
-            }
+          const overdraft = await getPocketOverdraft(pocket.id, now)
+          if (overdraft) {
+            po[pocket.id] = overdraft
           }
         }
 
@@ -300,7 +235,7 @@ export function WalletPage() {
         pockets: [],
         pocketBalances: {} as Record<string, number>,
         walletBalances: {} as Record<string, number>,
-        pocketOverdrafts: {} as Record<string, { total: number; diff: number }>,
+        pocketOverdrafts: {} as Record<string, OverdraftInfo>,
       }
     )
 
@@ -405,9 +340,6 @@ export function WalletPage() {
                       pocketOverdrafts={pocketOverdrafts}
                       orderMode={orderMode}
                       onEdit={() => navigate(`/wallet/edit/${wallet.id}`)}
-                      onShowOverdraft={(pocketName, total, diff) =>
-                        setOverdraftInfo({ pocketName, total, diff })
-                      }
                     />
                   ))}
                 </div>
@@ -416,55 +348,6 @@ export function WalletPage() {
           )}
         </div>
       </div>
-
-      <Dialog
-        open={!!overdraftInfo}
-        onOpenChange={(open) => !open && setOverdraftInfo(null)}
-      >
-        <DialogContent className="max-w-[320px] rounded-3xl p-6">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-destructive">
-              <AlertCircle className="size-5" />
-              Overdraft Warning
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              Pocket{" "}
-              <span className="font-bold text-foreground">
-                {overdraftInfo?.pocketName}
-              </span>{" "}
-              is projected to go below zero by the end of this month.
-            </p>
-            <div className="space-y-2 rounded-2xl bg-muted/50 p-4">
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Upcoming:</span>
-                <span className="font-bold">
-                  Rp {formatCurrency(Math.abs(overdraftInfo?.total || 0))}
-                </span>
-              </div>
-              <div className="flex justify-between text-xs">
-                <span className="text-muted-foreground">Shortfall:</span>
-                <span className="font-bold text-destructive">
-                  Rp {formatCurrency(Math.abs(overdraftInfo?.diff || 0))}
-                </span>
-              </div>
-            </div>
-            <p className="text-[11px] text-muted-foreground italic">
-              *Calculated based on unfinished scheduled transactions for the
-              current month.
-            </p>
-          </div>
-          <DialogFooter>
-            <Button
-              className="w-full rounded-xl font-bold"
-              onClick={() => setOverdraftInfo(null)}
-            >
-              Got it
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </>
   )
 }
