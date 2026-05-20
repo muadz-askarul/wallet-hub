@@ -8,6 +8,7 @@ export type EnrichedTransaction = Transaction & {
   categoryIcon: string
   pocketName: string
   walletName: string
+  destinationPocketName?: string
 }
 
 export interface TransactionGroupProps {
@@ -77,11 +78,17 @@ export function TransactionGroup({ group }: TransactionGroupProps) {
                   {tx.categoryIcon}
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col leading-tight">
-                  <span className="truncate text-[14px] font-bold text-foreground">
+                  <span className="truncate text-sm font-bold text-foreground">
                     {tx.note || tx.pocketName}
                   </span>
                   <span className="mt-0.5 truncate text-[11px] font-medium text-muted-foreground">
-                    {tx.note && tx.pocketName}
+                    {tx.type === "transfer" ? (
+                      <>
+                        {tx.pocketName} → {tx.destinationPocketName || "..."}
+                      </>
+                    ) : (
+                      tx.note && tx.pocketName
+                    )}
                   </span>
                 </div>
               </div>

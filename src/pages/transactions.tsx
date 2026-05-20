@@ -138,13 +138,25 @@ export function TransactionsPage() {
           }
         }
 
-        if (tx.type === "income") grouped[dateStr].income += tx.amount
-        if (tx.type === "expense") grouped[dateStr].expense += tx.amount
+        if (tx.type === "income") {
+          grouped[dateStr].income += tx.amount
+        } else if (tx.type === "expense") {
+          grouped[dateStr].expense += tx.amount
+        } else if (tx.type === "transfer" && pocketIdFilter) {
+          if (tx.pocketId === pocketIdFilter) {
+            grouped[dateStr].expense += tx.amount
+          } else if (tx.destinationPocketId === pocketIdFilter) {
+            grouped[dateStr].income += tx.amount
+          }
+        }
 
         const category = categories.find((c) => c.id === tx.categoryId)
         const pocket = pockets.find((p) => p.id === tx.pocketId)
         const wallet = pocket
           ? wallets.find((w) => w.id === pocket.walletId)
+          : undefined
+        const destinationPocket = tx.destinationPocketId
+          ? pockets.find((p) => p.id === tx.destinationPocketId)
           : undefined
 
         const fallbackIcon =
@@ -158,6 +170,7 @@ export function TransactionsPage() {
           categoryIcon: category?.icon || fallbackIcon,
           pocketName: pocket?.name || "Unknown Pocket",
           walletName: wallet?.name || "Unknown Wallet",
+          destinationPocketName: destinationPocket?.name,
         })
       }
 
