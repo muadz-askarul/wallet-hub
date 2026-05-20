@@ -48,12 +48,15 @@ export function TransactionFormPage({
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const typeParam = searchParams.get("type") as "bill" | "repeat" | null
+  const pocketIdParam = searchParams.get("pocketId")
 
   // Form states
   const [type, setType] = useState<TxType>("expense")
   const [amount, setAmount] = useState<number | undefined>(undefined)
   const [date, setDate] = useState(now())
-  const [pocketId, setPocketId] = useState<string | undefined>(undefined)
+  const [pocketId, setPocketId] = useState<string | undefined>(
+    pocketIdParam || undefined
+  )
   const [destPocketId, setDestPocketId] = useState<string | undefined>(
     undefined
   )
@@ -290,10 +293,21 @@ export function TransactionFormPage({
         setDate(now())
         setRecurringPeriod("None")
         setEndDateStr("")
+
+        // If pocketId was pre-filled, we probably want to stay on this pocket for "Continue"
+        // but the requirement says "when the transaction is created by saving or continue, it will go back to transaction page with filter on"
+        const backPath = pocketIdParam
+          ? `/transactions?pocketId=${pocketIdParam}`
+          : "/transactions"
+        navigate(backPath, { replace: true })
       } else {
         // Use replace if we came from transactions or reminders to avoid history loops
-        const from = isScheduleMode ? "/reminders" : "/transactions"
-        navigate(from, { replace: true })
+        const backPath = pocketIdParam
+          ? `/transactions?pocketId=${pocketIdParam}`
+          : isScheduleMode
+            ? "/reminders"
+            : "/transactions"
+        navigate(backPath, { replace: true })
       }
     } catch (e) {
       console.error(e)

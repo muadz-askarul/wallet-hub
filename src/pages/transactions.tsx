@@ -342,6 +342,13 @@ export function TransactionsPage() {
               <Target className="size-5" />
             </Link>
           </Button>
+          {pocketIdFilter && (
+            <Button variant="ghost" size="icon" className="size-9">
+              <Link to={`/transactions/new?pocketId=${pocketIdFilter}`}>
+                <Plus className="size-5" />
+              </Link>
+            </Button>
+          )}
         </div>
       </PageHeader>
 

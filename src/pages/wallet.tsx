@@ -138,35 +138,53 @@ function SortableWallet({
           const overdraft = pocketOverdrafts?.[pocket.id]
 
           return (
-            <Link
-              to={`/transactions?pocketId=${pocket.id}`}
+            <div
               key={pocket.id}
-              className="flex items-center justify-between px-4 py-2.5 transition-colors hover:bg-muted/40"
+              className="flex items-center justify-between px-4 py-1 transition-colors hover:bg-muted/40"
             >
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="truncate text-sm font-medium hover:underline">
-                  {pocket.name}
-                </span>
-                {overdraft && (
-                  <AlertCircle className="size-4 shrink-0 animate-pulse text-destructive" />
-                )}
-              </div>
-              <AutoTextSize
-                maxFontSizePx={14}
-                className={cn(
-                  "ml-2 text-sm font-medium",
-                  walletType === "loan"
-                    ? balance > 0
-                      ? "text-destructive"
-                      : "text-primary"
-                    : balance < 0
-                      ? "text-destructive"
-                      : "text-foreground"
-                )}
+              <Link
+                to={`/transactions?pocketId=${pocket.id}`}
+                className="flex flex-1 items-center justify-between py-1.5"
               >
-                Rp {formatCurrency(Math.abs(balance))}
-              </AutoTextSize>
-            </Link>
+                <div className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-sm font-medium hover:underline">
+                    {pocket.name}
+                  </span>
+                  {overdraft && (
+                    <AlertCircle className="size-4 shrink-0 animate-pulse text-destructive" />
+                  )}
+                </div>
+                <AutoTextSize
+                  maxFontSizePx={14}
+                  className={cn(
+                    "ml-2 text-sm font-medium",
+                    walletType === "loan"
+                      ? balance > 0
+                        ? "text-destructive"
+                        : "text-primary"
+                      : balance < 0
+                        ? "text-destructive"
+                        : "text-foreground"
+                  )}
+                >
+                  Rp {formatCurrency(Math.abs(balance))}
+                </AutoTextSize>
+              </Link>
+              {!orderMode && (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="ml-2 size-8 text-muted-foreground hover:text-primary"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    navigate(`/transactions/new?pocketId=${pocket.id}`)
+                  }}
+                >
+                  <Plus className="size-4" />
+                </Button>
+              )}
+            </div>
           )
         })}
         {pockets.length === 0 && (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Outlet, Link, useLocation, useNavigate } from "react-router-dom"
+import { Outlet, Link, useLocation, useNavigate, useSearchParams } from "react-router-dom"
 import {
   BottomNavigationBar,
   BottomNavigationItem,
@@ -26,6 +26,13 @@ interface BeforeInstallPromptEvent extends Event {
 export function RootLayout() {
   const location = useLocation()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+
+  const pocketId = searchParams.get("pocketId")
+  const newTxPath = pocketId
+    ? `/transactions/new?pocketId=${pocketId}`
+    : "/transactions/new"
+
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null)
   const [showPwaSuggestion, setShowPwaSuggestion] = useState(false)
@@ -182,7 +189,7 @@ export function RootLayout() {
               <GestureButton
                 className="h-14 w-14 shadow-lg"
                 icon={<Plus className="size-6" />}
-                onTap={() => navigate("/transactions/new")}
+                onTap={() => navigate(newTxPath)}
                 onHold={() => {}}
                 holdTitle="Release for Action"
                 holdTitlePosition="left"
@@ -191,7 +198,7 @@ export function RootLayout() {
                     direction: "up",
                     title: "New Transaction",
                     icon: <MessageSquareText className="size-4" />,
-                    onSwipe: () => navigate("/transactions/new"),
+                    onSwipe: () => navigate(newTxPath),
                   },
                 ]}
               />
