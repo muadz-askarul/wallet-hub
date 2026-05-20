@@ -8,26 +8,31 @@ import {
 import { formatCurrency } from "../lib/utils"
 import { getPocketBalance } from "../lib/services/transaction-service"
 import { triggerReminderPayment } from "@/lib/services/recurring-service"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
-import { ChevronRight, Check } from "lucide-react"
+import { ChevronRight, Check, SlidersHorizontal } from "lucide-react"
 import { AutoTextSize } from "auto-text-size"
 
 export function DashboardPage() {
   const [processingId, setProcessingId] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   const data = useLiveQuery(
     async () => {
       const pockets = await db.pockets.toArray()
       const wallets = await db.wallets.toArray()
       const categories = await db.categories.toArray()
+      const settings = await db.settings.get("user_settings")
+      const excludedPocketIds = settings?.excludedPocketIds ?? []
 
       let assets = 0
       let liabilities = 0
 
       for (const pocket of pockets) {
         if (pocket.deletedAt) continue
+        if (excludedPocketIds.includes(pocket.id)) continue
+
         const balance = await getPocketBalance(pocket.id)
         const wallet = wallets.find((w) => w.id === pocket.walletId)
         const isLoan = wallet?.type === "loan"
@@ -181,7 +186,10 @@ export function DashboardPage() {
           </AutoTextSize>
         </div>
 
-        <div className="mb-8 flex h-14 w-full overflow-hidden rounded-xl border bg-card shadow-sm">
+        <div
+          onClick={() => navigate("/settings/dashboard-total")}
+          className="group relative mb-8 flex h-14 w-full cursor-pointer overflow-hidden rounded-xl border bg-card shadow-sm transition-all hover:bg-muted/30 active:scale-[0.99]"
+        >
           <div className="flex flex-1 flex-col justify-center px-4 py-2 text-center">
             <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
               Assets
@@ -190,13 +198,18 @@ export function DashboardPage() {
               Rp {formatCurrency(data.assets)}
             </h2>
           </div>
-          <div className="flex flex-1 flex-col justify-center border-l bg-muted/30 px-4 py-2 text-center">
+          <div className="flex flex-1 flex-col justify-center border-l px-4 py-2 text-center">
             <p className="text-[10px] tracking-wider text-muted-foreground uppercase">
               Liabilities
             </p>
             <h2 className="text-sm leading-tight font-bold text-destructive">
               Rp {formatCurrency(data.liabilities)}
             </h2>
+          </div>
+
+          {/* Configuration Indicator */}
+          <div className="absolute top-1.5 right-1.5 opacity-0 transition-opacity group-hover:opacity-100">
+            <SlidersHorizontal className="size-3 text-muted-foreground" />
           </div>
         </div>
 
