@@ -34,16 +34,26 @@ export function PocketSelectionSheet({
 }: PocketSelectionSheetProps) {
   const [search, setSearch] = useState("")
 
-  const wallets = useLiveQuery(() => db.wallets.toArray(), [], [])
   const pocketsData = useLiveQuery(
     async () => {
       const ps = await db.pockets.filter((p) => !p.deletedAt).toArray()
+      const ws = await db.wallets.toArray()
+      ws.sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+
+      ps.sort((a, b) => {
+        const wA = ws.find((w) => w.id === a.walletId)
+        const wB = ws.find((w) => w.id === b.walletId)
+        const wOrderA = ws.indexOf(wA!)
+        const wOrderB = ws.indexOf(wB!)
+        if (wOrderA !== wOrderB) return wOrderA - wOrderB
+        return (a.order ?? 0) - (b.order ?? 0)
+      })
+
       const list: PocketWithBalance[] = []
       for (const p of ps) {
         if (p.id === excludePocketId) continue
         const balance = await getPocketBalance(p.id)
-        const walletName =
-          wallets?.find((w) => w.id === p.walletId)?.name || "Wallet"
+        const walletName = ws.find((w) => w.id === p.walletId)?.name || "Wallet"
         list.push({
           id: p.id,
           name: p.name,
@@ -53,7 +63,7 @@ export function PocketSelectionSheet({
       }
       return list
     },
-    [wallets, excludePocketId],
+    [excludePocketId],
     []
   )
 
