@@ -138,24 +138,17 @@ function SortableWallet({
           const overdraft = pocketOverdrafts?.[pocket.id]
 
           return (
-            <div
+            <Link
+              to={`/transactions?pocketId=${pocket.id}`}
               key={pocket.id}
               className="flex items-center justify-between px-4 py-2.5 transition-colors hover:bg-muted/40"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <Link
-                  to={`/transactions?pocketId=${pocket.id}`}
-                  className="truncate text-sm font-medium hover:underline"
-                >
+                <span className="truncate text-sm font-medium hover:underline">
                   {pocket.name}
-                </Link>
+                </span>
                 {overdraft && (
-                  <Link
-                    to={`/transactions?pocketId=${pocket.id}`}
-                    className="shrink-0 animate-pulse text-destructive"
-                  >
-                    <AlertCircle className="size-4" />
-                  </Link>
+                  <AlertCircle className="size-4 shrink-0 animate-pulse text-destructive" />
                 )}
               </div>
               <AutoTextSize
@@ -173,7 +166,7 @@ function SortableWallet({
               >
                 Rp {formatCurrency(Math.abs(balance))}
               </AutoTextSize>
-            </div>
+            </Link>
           )
         })}
         {pockets.length === 0 && (
