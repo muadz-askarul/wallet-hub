@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { useParams, useNavigate } from "react-router-dom"
+import { useParams, useNavigate, useSearchParams } from "react-router-dom"
 import { useLiveQuery } from "dexie-react-hooks"
 import { db, type Schedule } from "@/lib/db"
 import { Button } from "@/components/ui/button"
@@ -46,6 +46,8 @@ export function TransactionFormPage({
 }) {
   const { id, scheduleId } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
+  const typeParam = searchParams.get("type") as "bill" | "repeat" | null
 
   // Form states
   const [type, setType] = useState<TxType>("expense")
@@ -122,6 +124,11 @@ export function TransactionFormPage({
       return
     }
 
+    if (typeParam && !id && !scheduleId) {
+      setRecurringType(typeParam)
+      setRecurringPeriod("Every Month")
+    }
+
     if (!id) return
     const loadTx = async () => {
       const tx = await db.transactions.get(id)
@@ -139,7 +146,7 @@ export function TransactionFormPage({
       }
     }
     loadTx()
-  }, [id, scheduleId, isScheduleMode, navigate])
+  }, [id, scheduleId, isScheduleMode, navigate, typeParam])
 
   const selectedPocket = pockets?.find((p) => p.id === pocketId)
   const selectedPocketWallet = wallets?.find(

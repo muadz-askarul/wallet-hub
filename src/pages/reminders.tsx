@@ -84,7 +84,11 @@ export function RemindersPage() {
         <Button
           size="sm"
           className="cursor-pointer gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold"
-          onClick={() => navigate("/reminders/new")}
+          onClick={() =>
+            navigate(
+              `/reminders/new?type=${activeTab === "reminders" ? "bill" : "repeat"}`
+            )
+          }
         >
           <Plus className="size-4" />
           Add
@@ -158,22 +162,27 @@ export function RemindersPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
                         {/* Category Icon */}
-                        {reminder.transactionType !== "transfer" ? (
-                          <div
-                            className="flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold"
-                            style={{
-                              backgroundColor: c?.color
-                                ? `${c.color}15`
-                                : "#6b728015",
-                            }}
-                          >
-                            {c?.icon || "📦"}
-                          </div>
-                        ) : (
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-base font-semibold">
-                            🔁
-                          </div>
-                        )}
+                        <div className="flex flex-col items-center gap-1.5">
+                          {reminder.transactionType !== "transfer" ? (
+                            <div
+                              className="flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold"
+                              style={{
+                                backgroundColor: c?.color
+                                  ? `${c.color}15`
+                                  : "#6b728015",
+                              }}
+                            >
+                              {c?.icon || "📦"}
+                            </div>
+                          ) : (
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-base font-semibold">
+                              🔁
+                            </div>
+                          )}
+                          <span className="text-[8px] font-bold leading-none text-muted-foreground uppercase">
+                            {reminder.period}
+                          </span>
+                        </div>
 
                         <div>
                           <p className="text-sm font-semibold text-foreground">
@@ -279,22 +288,27 @@ export function RemindersPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3">
                         {/* Category Icon */}
-                        {template.transactionType !== "transfer" ? (
-                          <div
-                            className="flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold"
-                            style={{
-                              backgroundColor: c?.color
-                                ? `${c.color}15`
-                                : "#6b728015",
-                            }}
-                          >
-                            {c?.icon || "📦"}
-                          </div>
-                        ) : (
-                          <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-base font-semibold">
-                            🔁
-                          </div>
-                        )}
+                        <div className="flex flex-col items-center gap-1.5">
+                          {template.transactionType !== "transfer" ? (
+                            <div
+                              className="flex size-10 shrink-0 items-center justify-center rounded-full text-base font-semibold"
+                              style={{
+                                backgroundColor: c?.color
+                                  ? `${c.color}15`
+                                  : "#6b728015",
+                              }}
+                            >
+                              {c?.icon || "📦"}
+                            </div>
+                          ) : (
+                            <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-blue-500/15 text-base font-semibold">
+                              🔁
+                            </div>
+                          )}
+                          <span className="text-[8px] font-bold leading-none text-muted-foreground uppercase">
+                            {template.period}
+                          </span>
+                        </div>
 
                         <div>
                           <p className="text-sm font-semibold text-foreground">
