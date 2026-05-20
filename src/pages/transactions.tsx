@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Repeat,
   Target,
+  Plus,
   ChevronsLeftRightEllipsis,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
