@@ -68,6 +68,7 @@ function SortableWallet({
   orderMode,
   onEdit,
 }: SortableWalletProps) {
+  const navigate = useNavigate()
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: walletId })
 
