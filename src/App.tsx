@@ -9,6 +9,7 @@ import { TransactionFormPage } from "./pages/transaction-form"
 import { SettingsPage } from "./pages/settings"
 import { ChangePinPage } from "./pages/change-pin"
 import { OnboardingPage } from "./pages/onboarding"
+import { DashboardTotalConfigPage } from "./pages/dashboard-total-config"
 import { LockScreenOverlay } from "@/components/lock-screen-overlay"
 import { AppLockProvider, useAppLock } from "@/lib/providers/app-lock-provider"
 import { GoalsPage } from "./pages/goals"
@@ -56,6 +57,10 @@ function AppContent() {
         <Route path="wallet" element={<WalletPage />} />
         <Route path="goals" element={<GoalsPage />} />
         <Route path="settings" element={<SettingsPage />} />
+        <Route
+          path="settings/dashboard-total"
+          element={<DashboardTotalConfigPage />}
+        />
         <Route path="settings/change-pin" element={<ChangePinPage />} />
       </Route>
     </Routes>
