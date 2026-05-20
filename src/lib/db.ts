@@ -47,6 +47,8 @@ export interface Settings {
   biometricCredentialId?: string
   lockDelayMinutes?: number
   isOnboarded?: boolean
+  excludedPocketIds?: string[]
+  excludedWalletIds?: string[]
 }
 
 export interface Schedule {
