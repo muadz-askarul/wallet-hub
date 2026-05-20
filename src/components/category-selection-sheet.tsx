@@ -76,10 +76,10 @@ export function CategorySelectionSheet({
                     onOpenChange(false)
                     setSearch("")
                   }}
-                  className="flex items-center gap-3 rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted"
+                  className="flex items-center gap-3 rounded-xl border bg-card px-3 py-1.5 text-left transition-colors hover:bg-muted"
                 >
                   <div
-                    className="flex size-9 items-center justify-center rounded-full text-lg shadow-inner"
+                    className="flex size-7 items-center justify-center rounded-full text-base shadow-inner"
                     style={{
                       backgroundColor: cat.color ? `${cat.color}` : "#6b728050",
                     }}

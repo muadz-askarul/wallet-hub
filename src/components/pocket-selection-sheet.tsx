@@ -112,7 +112,7 @@ export function PocketSelectionSheet({
                     onOpenChange(false)
                     setSearch("")
                   }}
-                  className="flex items-center justify-between rounded-xl border bg-card p-3 text-left transition-colors hover:bg-muted"
+                  className="flex items-center justify-between rounded-xl border bg-card px-3 py-1.5 text-left transition-colors hover:bg-muted"
                 >
                   <div>
                     <div className="font-semibold text-foreground">
