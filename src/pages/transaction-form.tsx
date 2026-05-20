@@ -454,7 +454,7 @@ export function TransactionFormPage({
                 <button
                   type="button"
                   onClick={() => setPocketSheetOpen(true)}
-                  className="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-muted"
+                  className="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-1.5 text-left transition-colors hover:bg-muted"
                 >
                   {selectedPocket ? (
                     <div>
@@ -481,7 +481,7 @@ export function TransactionFormPage({
                   <button
                     type="button"
                     onClick={() => setDestPocketSheetOpen(true)}
-                    className="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-muted"
+                    className="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-1.5 text-left transition-colors hover:bg-muted"
                   >
                     {selectedDestPocket ? (
                       <div>
@@ -509,7 +509,7 @@ export function TransactionFormPage({
                   <button
                     type="button"
                     onClick={() => setCategorySheetOpen(true)}
-                    className="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-3 text-left transition-colors hover:bg-muted"
+                    className="flex w-full items-center justify-between rounded-xl border bg-card px-4 py-1.5 text-left transition-colors hover:bg-muted"
                   >
                     {selectedCategory ? (
                       <div className="flex items-center gap-3">
