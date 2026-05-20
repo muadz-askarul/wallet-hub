@@ -180,11 +180,14 @@ export function DashboardPage() {
   return (
     <div>
       <div className="sticky top-0 z-10 bg-background px-6 pt-6 pb-2">
-        <div className="mt-4 mb-8 flex flex-col items-center justify-center text-center font-bold tracking-tight text-foreground">
+        <Link
+          to="/settings/dashboard-total"
+          className="mt-4 mb-8 flex w-full flex-col items-center justify-center text-center font-bold tracking-tight text-foreground transition-opacity hover:opacity-80 active:scale-[0.98]"
+        >
           <AutoTextSize mode="oneline" minFontSizePx={16} maxFontSizePx={56}>
             Rp {formatCurrency(data?.total)}
           </AutoTextSize>
-        </div>
+        </Link>
 
         <div
           onClick={() => navigate("/settings/dashboard-total")}
@@ -225,41 +228,48 @@ export function DashboardPage() {
                 .map((reminder) => (
                   <div
                     key={reminder.id}
-                    className="flex w-45 shrink-0 snap-start flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-sm"
+                    className="flex w-45 shrink-0 snap-start gap-2 rounded-xl border bg-card p-2.5 shadow-sm transition-all hover:bg-muted/10 active:scale-[0.98]"
                   >
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
-                        style={{
-                          backgroundColor: reminder.categoryColor
-                            ? `${reminder.categoryColor}15`
-                            : "#6b728015",
-                        }}
-                      >
-                        {reminder.categoryIcon}
+                    <Link
+                      to={`/reminders/edit/${reminder.id}`}
+                      className="flex flex-1 flex-col gap-2"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div
+                          className="flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+                          style={{
+                            backgroundColor: reminder.categoryColor
+                              ? `${reminder.categoryColor}15`
+                              : "#6b728015",
+                          }}
+                        >
+                          {reminder.categoryIcon}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs leading-tight font-bold text-foreground">
+                            {reminder.note || reminder.categoryName}
+                          </p>
+                        </div>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs leading-tight font-bold text-foreground">
-                          {reminder.note || reminder.categoryName}
-                        </p>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center justify-between gap-1">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-[10px] font-medium text-muted-foreground">
-                          {new Date(reminder.nextDueDate).toLocaleDateString(
-                            "id-ID",
-                            {
-                              day: "numeric",
-                              month: "short",
-                            }
-                          )}
-                        </p>
-                        <p className="truncate text-[10px] font-bold text-foreground">
-                          Rp {formatCurrency(reminder.amount)}
-                        </p>
+                      <div className="flex items-center justify-between gap-1">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-medium text-muted-foreground">
+                            {new Date(reminder.nextDueDate).toLocaleDateString(
+                              "id-ID",
+                              {
+                                day: "numeric",
+                                month: "short",
+                              }
+                            )}
+                          </p>
+                          <p className="truncate text-xs font-bold text-foreground">
+                            Rp {formatCurrency(reminder.amount)}
+                          </p>
+                        </div>
                       </div>
+                    </Link>
+                    <div className="mt-auto flex justify-end">
                       <Button
                         size="icon"
                         className="h-7 w-7 cursor-pointer rounded-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
