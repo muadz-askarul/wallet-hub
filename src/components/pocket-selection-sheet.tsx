@@ -75,7 +75,7 @@ export function PocketSelectionSheet({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="flex max-h-[50svh]! flex-col">
+      <DrawerContent className="flex max-h-[70svh]! flex-col">
         <DrawerHeader className="border-b pb-4 text-left">
           <DrawerTitle>Select Pocket</DrawerTitle>
           <div className="relative mt-3">
@@ -97,7 +97,7 @@ export function PocketSelectionSheet({
           </div>
         </DrawerHeader>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-12">
           {filteredPockets.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No pockets found.

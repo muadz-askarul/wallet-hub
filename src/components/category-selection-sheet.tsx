@@ -39,7 +39,7 @@ export function CategorySelectionSheet({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="flex max-h-[50svh]! flex-col">
+      <DrawerContent className="flex max-h-[70svh]! flex-col">
         <DrawerHeader className="border-b pb-4 text-left">
           <DrawerTitle>Select Category</DrawerTitle>
           <div className="relative mt-3">
@@ -61,13 +61,13 @@ export function CategorySelectionSheet({
           </div>
         </DrawerHeader>
 
-        <div className="flex-1 overflow-y-auto p-4">
+        <div className="flex-1 overflow-y-auto p-4 pb-12">
           {filteredCategories.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
               No categories found.
             </p>
           ) : (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-1 gap-2">
               {filteredCategories.map((cat) => (
                 <button
                   key={cat.id}

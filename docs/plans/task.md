@@ -1,10 +1,8 @@
-| Task | Status | Description |
+# Tasks
+
+| Task | Status | Notes |
 | :--- | :--- | :--- |
-| Task 1 | completed | Dashboard Navigation Enhancements |
-| Task 2 | completed | Transaction Page Fixes & Enhancements |
-| Task 3 | completed | Reminder Page Improvements |
-| Task 4 | completed | Wallet Page Typography & Cleanup |
-| Task 5 | completed | Update RootLayout to preserve pocketId |
-| Task 6 | completed | Update TransactionFormPage for pre-filling and navigation |
-| Task 7 | completed | Update WalletPage with direct transaction triggers |
-| Task 8 | completed | Update TransactionsPage header |
+| Task 1: Order Pockets in Selection Sheet | completed | Pockets now sorted by wallet/pocket order. |
+| Task 2: Reduce Height of Selection Items | completed | Trigger buttons reduced to py-1.5. |
+| Task 3: Add Recurring Label under Repeat Icon | completed | Added label for recurring type and period. |
+| Task 4: Final Validation | completed | Typecheck and lint pass. |
