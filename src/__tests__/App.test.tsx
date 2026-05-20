@@ -1,11 +1,32 @@
-import { describe, it, expect } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { describe, it, expect, vi } from "vitest"
+import { render, screen, waitFor } from "@testing-library/react"
 import App from "../App"
 
+vi.mock("@/lib/providers/app-lock-provider", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/lib/providers/app-lock-provider")>()
+  return {
+    ...actual,
+    useAppLock: () => ({
+      isOnboarded: true,
+      isLocked: false,
+      isStorageAvailable: true,
+      isInitialized: true,
+    }),
+  }
+})
+
 describe("App Routing", () => {
-  it("renders bottom navigation items", () => {
+  it("renders bottom navigation items", async () => {
     render(<App />)
-    expect(screen.getByRole("link", { name: /dashboard/i })).toBeInTheDocument()
+    await waitFor(
+      () => {
+        expect(
+          screen.getByRole("link", { name: /dashboard/i })
+        ).toBeInTheDocument()
+      },
+      { timeout: 3000 }
+    )
     expect(
       screen.getByRole("link", { name: /transactions/i })
     ).toBeInTheDocument()

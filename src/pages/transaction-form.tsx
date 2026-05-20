@@ -64,20 +64,20 @@ export function TransactionFormPage({
 
   // Recurring schedule states
   const [recurringType, setRecurringType] = useState<"bill" | "repeat">(
-    "repeat"
+    typeParam || "repeat"
   )
   const [recurringPeriod, setRecurringPeriod] = useState<
     Schedule["period"] | "None"
-  >("None")
+  >(typeParam ? "Every Month" : "None")
   const [endDateStr, setEndDateStr] = useState("")
 
   // Draft states for the sheet
   const [draftRecurringType, setDraftRecurringType] = useState<
     "bill" | "repeat"
-  >("repeat")
+  >(typeParam || "repeat")
   const [draftRecurringPeriod, setDraftRecurringPeriod] = useState<
     Schedule["period"] | "None"
-  >("None")
+  >(typeParam ? "Every Month" : "None")
   const [draftEndDateStr, setDraftEndDateStr] = useState("")
 
   const isRecurring = recurringPeriod !== "None" || !!isScheduleMode
@@ -124,11 +124,6 @@ export function TransactionFormPage({
       return
     }
 
-    if (typeParam && !id && !scheduleId) {
-      setRecurringType(typeParam)
-      setRecurringPeriod("Every Month")
-    }
-
     if (!id) return
     const loadTx = async () => {
       const tx = await db.transactions.get(id)
@@ -146,7 +141,7 @@ export function TransactionFormPage({
       }
     }
     loadTx()
-  }, [id, scheduleId, isScheduleMode, navigate, typeParam])
+  }, [id, scheduleId, isScheduleMode, navigate])
 
   const selectedPocket = pockets?.find((p) => p.id === pocketId)
   const selectedPocketWallet = wallets?.find(
