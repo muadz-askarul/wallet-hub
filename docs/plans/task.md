@@ -1,11 +1,7 @@
-# UI Refinements Task Tracker
-
 | Task | Status | Description |
 | :--- | :--- | :--- |
-| Task 1 | done | Dashboard UI Refinements |
-| Task 2 | done | Transaction Card Refinements |
-| Task 3 | done | PIN Form Light Mode Fixes |
-| Task 4 | in_progress | Wallet Page & Overdraft Features |
-| Task 5 | not_started | Reminders Page Refinements |
-| Task 6 | not_started | Numeric Input Decimal Support |
-| Task 7 | not_started | Verification |
+| Task 1 | completed | Update Data Model |
+| Task 2 | completed | Create Configuration Page |
+| Task 3 | completed | Update Routing |
+| Task 4 | completed | Update Dashboard Calculation |
+| Task 5 | completed | Update Settings Page |
