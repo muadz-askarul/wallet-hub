@@ -18,6 +18,7 @@ import {
   Trash,
   ShieldCheck,
   Download,
+  SlidersHorizontal,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
@@ -175,6 +176,26 @@ export function SettingsPage() {
                 onCheckedChange={handleDarkModeToggle}
               />
             </div>
+
+            {/* Dashboard Total Config */}
+            <Button
+              variant="ghost"
+              className="flex h-auto w-full cursor-pointer items-center justify-between rounded-none border-t px-4 py-4 text-left"
+              onClick={() => navigate("/settings/dashboard-total")}
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex size-9 items-center justify-center rounded-full bg-muted">
+                  <SlidersHorizontal className="size-4 text-muted-foreground" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium">Dashboard Total</p>
+                  <p className="text-xs text-muted-foreground">
+                    Configure which wallets contribute to total balance
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="size-4 text-muted-foreground" />
+            </Button>
           </div>
 
           {/* Data Management */}
