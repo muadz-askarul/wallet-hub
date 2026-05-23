@@ -182,7 +182,7 @@ export function DashboardPage() {
       <div className="sticky top-0 z-10 bg-background px-6 pt-6 pb-2">
         <Link
           to="/settings/dashboard-total"
-          className="mt-4 mb-8 flex w-full flex-col items-center justify-center text-center font-bold tracking-tight text-foreground transition-opacity hover:opacity-80 active:scale-[0.98]"
+          className="mt-4 mb-8 flex w-full flex-col items-center! justify-center text-center font-bold tracking-tight text-foreground transition-opacity hover:opacity-80 active:scale-[0.98]"
         >
           <AutoTextSize mode="oneline" minFontSizePx={16} maxFontSizePx={56}>
             Rp {formatCurrency(data?.total)}

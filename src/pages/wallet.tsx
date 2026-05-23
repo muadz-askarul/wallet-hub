@@ -68,7 +68,6 @@ function SortableWallet({
   orderMode,
   onEdit,
 }: SortableWalletProps) {
-  const navigate = useNavigate()
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: walletId })
 
@@ -171,20 +170,6 @@ function SortableWallet({
                   Rp {formatCurrency(Math.abs(balance))}
                 </AutoTextSize>
               </Link>
-              {!orderMode && (
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="ml-2 size-8 text-muted-foreground hover:text-primary"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    navigate(`/transactions/new?pocketId=${pocket.id}`)
-                  }}
-                >
-                  <Plus className="size-4" />
-                </Button>
-              )}
             </div>
           )
         })}

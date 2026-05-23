@@ -290,16 +290,11 @@ export function TransactionFormPage({
       if (isContinue) {
         setAmount(undefined)
         setNote("")
+        setCategoryId(undefined)
+        setDestPocketId(undefined)
         // Do not reset date so the next transaction defaults to the same date/time
         setRecurringPeriod("None")
         setEndDateStr("")
-
-        // If pocketId was pre-filled, we probably want to stay on this pocket for "Continue"
-        // but the requirement says "when the transaction is created by saving or continue, it will go back to transaction page with filter on"
-        const backPath = pocketIdParam
-          ? `/transactions?pocketId=${pocketIdParam}`
-          : "/transactions"
-        navigate(backPath, { replace: true })
       } else {
         // Use replace if we came from transactions or reminders to avoid history loops
         const backPath = pocketIdParam
@@ -393,7 +388,7 @@ export function TransactionFormPage({
               <label className="text-xs font-semibold tracking-wider text-foreground uppercase">
                 Amount
               </label>
-              <div className="flex items-center justify-between gap-2 border-b pb-2">
+              <div className="flex items-end! justify-between gap-2 border-b pb-2">
                 <AutoTextSize
                   className="shrink-0 font-bold text-foreground"
                   maxFontSizePx={24}
