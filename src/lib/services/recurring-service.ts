@@ -1,5 +1,5 @@
 import { db, type Transaction } from "../db"
-import { calculateNextDueDate } from "../utils/date-calculator"
+import { calculateNextDueDate, endOfLocalDay } from "../utils/date-calculator"
 
 export async function processAutoRepeatTransactions() {
   const now = Date.now()
@@ -14,11 +14,14 @@ export async function processAutoRepeatTransactions() {
   await db.transaction("rw", [db.transactions, db.schedules], async () => {
     for (const schedule of activeSchedules) {
       let currentDue = new Date(schedule.nextDueDate)
+      const endLimit = schedule.endDate
+        ? endOfLocalDay(schedule.endDate)
+        : undefined
       const transactionsToAdd: Transaction[] = []
 
       while (currentDue.getTime() <= now) {
         // Stop if we hit the optional end date
-        if (schedule.endDate && currentDue.getTime() > schedule.endDate) {
+        if (endLimit !== undefined && currentDue.getTime() > endLimit) {
           schedule.isActive = 0
           break
         }
@@ -42,7 +45,7 @@ export async function processAutoRepeatTransactions() {
         currentDue = nextDue
 
         // Disable if next occurrences are beyond end date
-        if (schedule.endDate && currentDue.getTime() > schedule.endDate) {
+        if (endLimit !== undefined && currentDue.getTime() > endLimit) {
           schedule.isActive = 0
           break
         }
@@ -83,7 +86,10 @@ export async function triggerReminderPayment(scheduleId: string) {
       schedule.period
     )
 
-    if (schedule.endDate && nextDue.getTime() > schedule.endDate) {
+    if (
+      schedule.endDate &&
+      nextDue.getTime() > endOfLocalDay(schedule.endDate)
+    ) {
       schedule.isActive = 0
     }
 

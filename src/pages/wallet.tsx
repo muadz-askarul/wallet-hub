@@ -77,6 +77,40 @@ function SortableWallet({
     opacity: 1,
   }
 
+  const headerContent = (
+    <>
+      <div className="flex items-center gap-2">
+        <h3
+          className={cn(
+            "text-sm font-semibold",
+            !orderMode && "group-hover:underline"
+          )}
+        >
+          {walletName}
+        </h3>
+        {walletType === "loan" && (
+          <Badge variant="secondary" className="rounded-lg px-1.5 py-0">
+            Loan
+          </Badge>
+        )}
+      </div>
+      <p
+        className={cn(
+          "text-sm font-semibold",
+          walletType === "loan"
+            ? walletBalance > 0
+              ? "text-destructive"
+              : "text-primary"
+            : walletBalance < 0
+              ? "text-destructive"
+              : "text-muted-foreground"
+        )}
+      >
+        Rp {formatCurrency(Math.abs(walletBalance))}
+      </p>
+    </>
+  )
+
   return (
     <div
       ref={setNodeRef}
@@ -95,30 +129,18 @@ function SortableWallet({
           </button>
         )}
 
-        <div className="flex flex-1 items-center justify-between">
-          <div className="flex items-center gap-2">
-            <h3 className="text-sm font-semibold">{walletName}</h3>
-            {walletType === "loan" && (
-              <Badge variant="secondary" className="rounded-lg px-1.5 py-0">
-                Loan
-              </Badge>
-            )}
+        {orderMode ? (
+          <div className="flex flex-1 items-center justify-between">
+            {headerContent}
           </div>
-          <p
-            className={cn(
-              "text-sm font-semibold",
-              walletType === "loan"
-                ? walletBalance > 0
-                  ? "text-destructive"
-                  : "text-primary"
-                : walletBalance < 0
-                  ? "text-destructive"
-                  : "text-muted-foreground"
-            )}
+        ) : (
+          <Link
+            to={`/transactions?walletId=${walletId}`}
+            className="group flex flex-1 items-center justify-between"
           >
-            Rp {formatCurrency(Math.abs(walletBalance))}
-          </p>
-        </div>
+            {headerContent}
+          </Link>
+        )}
 
         {!orderMode && (
           <Button

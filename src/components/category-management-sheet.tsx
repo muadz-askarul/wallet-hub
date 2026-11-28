@@ -2,6 +2,10 @@ import { useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
 import { db, type Category } from "@/lib/db"
 import {
+  nextCategoryOrder,
+  sortCategoriesByOrder,
+} from "@/lib/utils/category-order"
+import {
   Drawer,
   DrawerContent,
   DrawerHeader,
@@ -19,7 +23,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { Plus, Pencil, Trash2, X } from "lucide-react"
+import {
+  DndContext,
+  closestCenter,
+  PointerSensor,
+  TouchSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core"
+import {
+  SortableContext,
+  useSortable,
+  verticalListSortingStrategy,
+  arrayMove,
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { Plus, Pencil, Trash2, X, GripVertical, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const COMMON_ICONS = [
@@ -92,18 +112,132 @@ interface Props {
   onOpenChange: (open: boolean) => void
 }
 
+// ─── Sortable Category Row ────────────────────────────────────────────────────
+
+interface SortableCategoryRowProps {
+  category: Category
+  orderMode: boolean
+  onEdit: () => void
+  onDelete: () => void
+}
+
+function SortableCategoryRow({
+  category,
+  orderMode,
+  onEdit,
+  onDelete,
+}: SortableCategoryRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: category.id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    zIndex: isDragging ? 1 : undefined,
+  }
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        "flex items-center gap-3 rounded-xl border px-4 py-3",
+        isDragging && "bg-card shadow-md"
+      )}
+    >
+      {orderMode && (
+        <button
+          {...attributes}
+          {...listeners}
+          aria-label={`Reorder ${category.name}`}
+          className="cursor-grab touch-none text-muted-foreground active:cursor-grabbing"
+        >
+          <GripVertical className="size-5" />
+        </button>
+      )}
+      <div
+        className="flex size-10 shrink-0 items-center justify-center rounded-full text-xl"
+        style={{
+          backgroundColor: category.color ? `${category.color}` : "#6b728066",
+        }}
+      >
+        {category.icon || "📦"}
+      </div>
+      <span className="flex-1 font-medium">{category.name}</span>
+      {!orderMode && (
+        <>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 text-muted-foreground"
+            onClick={onEdit}
+          >
+            <Pencil className="size-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 text-destructive"
+            onClick={onDelete}
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        </>
+      )}
+    </div>
+  )
+}
+
+// ─── Main Sheet ───────────────────────────────────────────────────────────────
+
 export function CategoryManagementSheet({ open, onOpenChange }: Props) {
   const [tab, setTab] = useState<"expense" | "income">("expense")
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Category | null>(null)
   const [form, setForm] = useState<CategoryFormData>(defaultForm())
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [orderMode, setOrderMode] = useState(false)
 
   const categories = useLiveQuery(
-    () => db.categories.where("type").equals(tab).toArray(),
+    () =>
+      db.categories
+        .where("type")
+        .equals(tab)
+        .toArray()
+        .then(sortCategoriesByOrder),
     [tab],
     []
   )
+
+  // DnD sensors — pointer + touch, matching the wallet page
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
+    })
+  )
+
+  const handleDragEnd = async (event: DragEndEvent) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+
+    const oldIndex = categories.findIndex((c) => c.id === active.id)
+    const newIndex = categories.findIndex((c) => c.id === over.id)
+    if (oldIndex === -1 || newIndex === -1) return
+
+    const reordered = arrayMove(categories, oldIndex, newIndex)
+    await Promise.all(
+      reordered.map((category, i) =>
+        db.categories.update(category.id, { order: i })
+      )
+    )
+  }
 
   const openAdd = () => {
     setEditing(null)
@@ -131,12 +265,17 @@ export function CategoryManagementSheet({ open, onOpenChange }: Props) {
         color: form.color,
       })
     } else {
+      const sameType = await db.categories
+        .where("type")
+        .equals(form.type)
+        .toArray()
       await db.categories.add({
         id: crypto.randomUUID(),
         name: form.name.trim(),
         type: form.type,
         icon: form.icon,
         color: form.color,
+        order: nextCategoryOrder(sameType),
       })
     }
     setFormOpen(false)
@@ -150,18 +289,46 @@ export function CategoryManagementSheet({ open, onOpenChange }: Props) {
 
   return (
     <>
-      <Drawer open={open} onOpenChange={onOpenChange}>
+      <Drawer
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setOrderMode(false)
+          onOpenChange(next)
+        }}
+      >
         <DrawerContent className="flex max-h-[90dvh] flex-col">
           <DrawerHeader className="border-b text-left">
             <div className="flex items-center justify-between">
               <DrawerTitle>Categories</DrawerTitle>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => onOpenChange(false)}
-              >
-                <X className="size-4" />
-              </Button>
+              <div className="flex items-center gap-1">
+                {categories.length > 1 && (
+                  <Button
+                    variant={orderMode ? "default" : "ghost"}
+                    size={orderMode ? "sm" : "icon"}
+                    className={orderMode ? "h-8 px-2 text-xs" : undefined}
+                    onClick={() => setOrderMode((prev) => !prev)}
+                  >
+                    {orderMode ? (
+                      <>
+                        <Check className="mr-1 size-4" />
+                        Done
+                      </>
+                    ) : (
+                      <>
+                        <GripVertical className="size-4" />
+                        <span className="sr-only">Reorder categories</span>
+                      </>
+                    )}
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onOpenChange(false)}
+                >
+                  <X className="size-4" />
+                </Button>
+              </div>
             </div>
 
             {/* Type Tab */}
@@ -185,49 +352,39 @@ export function CategoryManagementSheet({ open, onOpenChange }: Props) {
 
           {/* Category List */}
           <div className="flex-1 overflow-y-auto p-4">
-            <div className="space-y-2">
-              {categories.map((cat) => (
-                <div
-                  key={cat.id}
-                  className="flex items-center gap-3 rounded-xl border px-4 py-3"
-                >
-                  <div
-                    className="flex size-10 shrink-0 items-center justify-center rounded-full text-xl"
-                    style={{
-                      backgroundColor: cat.color ? `${cat.color}` : "#6b728066",
-                    }}
-                  >
-                    {cat.icon || "📦"}
-                  </div>
-                  <span className="flex-1 font-medium">{cat.name}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 text-muted-foreground"
-                    onClick={() => openEdit(cat)}
-                  >
-                    <Pencil className="size-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 text-destructive"
-                    onClick={() => setDeletingId(cat.id)}
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext
+                items={categories.map((c) => c.id)}
+                strategy={verticalListSortingStrategy}
+              >
+                <div className="space-y-2">
+                  {categories.map((cat) => (
+                    <SortableCategoryRow
+                      key={cat.id}
+                      category={cat}
+                      orderMode={orderMode}
+                      onEdit={() => openEdit(cat)}
+                      onDelete={() => setDeletingId(cat.id)}
+                    />
+                  ))}
                 </div>
-              ))}
-            </div>
+              </SortableContext>
+            </DndContext>
           </div>
 
           {/* Add Button */}
-          <div className="border-t p-4">
-            <Button className="w-full" onClick={openAdd}>
-              <Plus className="mr-2 size-4" />
-              Add Category
-            </Button>
-          </div>
+          {!orderMode && (
+            <div className="border-t p-4">
+              <Button className="w-full" onClick={openAdd}>
+                <Plus className="mr-2 size-4" />
+                Add Category
+              </Button>
+            </div>
+          )}
         </DrawerContent>
       </Drawer>
 

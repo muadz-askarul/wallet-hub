@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useLiveQuery } from "dexie-react-hooks"
 import { db } from "@/lib/db"
+import { sortCategoriesByOrder } from "@/lib/utils/category-order"
 import {
   Drawer,
   DrawerContent,
@@ -26,7 +27,12 @@ export function CategorySelectionSheet({
   const [search, setSearch] = useState("")
 
   const categories = useLiveQuery(
-    () => db.categories.where("type").equals(type).toArray(),
+    () =>
+      db.categories
+        .where("type")
+        .equals(type)
+        .toArray()
+        .then(sortCategoriesByOrder),
     [type],
     []
   )

@@ -25,6 +25,7 @@ export interface Category {
   type: "income" | "expense"
   icon?: string
   color?: string
+  order: number
 }
 
 export interface Transaction {
@@ -116,8 +117,25 @@ db.version(5).stores({
   wallets: "id, name, order, type",
 })
 
+db.version(6)
+  .stores({
+    categories: "id, type, color, order",
+  })
+  .upgrade(async (tx) => {
+    // Give existing categories a first sequence per type, preserving the
+    // order they are displayed in today (primary-key order from the index).
+    const categories = await tx.table<Category>("categories").toArray()
+    const nextOrder: Record<string, number> = {}
+
+    for (const category of categories) {
+      const order = nextOrder[category.type] ?? 0
+      await tx.table("categories").update(category.id, { order })
+      nextOrder[category.type] = order + 1
+    }
+  })
+
 // Seed default categories on first run
-const DEFAULT_EXPENSE_CATEGORIES: Omit<Category, "id">[] = [
+const DEFAULT_EXPENSE_CATEGORIES: Omit<Category, "id" | "order">[] = [
   { name: "Shopping", type: "expense", icon: "🛍️", color: "#f59e0b50" },
   { name: "Grocery", type: "expense", icon: "🛒", color: "#10b98150" },
   { name: "Reminder", type: "expense", icon: "📋", color: "#6366f150" },
@@ -140,7 +158,7 @@ const DEFAULT_EXPENSE_CATEGORIES: Omit<Category, "id">[] = [
   },
 ]
 
-const DEFAULT_INCOME_CATEGORIES: Omit<Category, "id">[] = [
+const DEFAULT_INCOME_CATEGORIES: Omit<Category, "id" | "order">[] = [
   { name: "Salary", type: "income", icon: "💼", color: "#10b98150" },
   { name: "Petty Cash", type: "income", icon: "💵", color: "#3b82f650" },
   { name: "Allowance", type: "income", icon: "🎓", color: "#8b5cf650" },
@@ -162,6 +180,8 @@ export async function seedDefaultCategories() {
     (cat, i) => ({
       ...cat,
       id: `default-cat-${i}`,
+      // Each type keeps its own sequence, starting at 0.
+      order: cat.type === "expense" ? i : i - DEFAULT_EXPENSE_CATEGORIES.length,
     })
   )
 

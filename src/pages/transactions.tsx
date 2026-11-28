@@ -32,7 +32,9 @@ interface EnrichedTransactionGroup {
 
 export function TransactionsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const pocketIdFilter = searchParams.get("pocketId")
+  const walletIdFilter = searchParams.get("walletId")
+  // One scope at a time: a wallet filter supersedes a pocket filter.
+  const pocketIdFilter = walletIdFilter ? null : searchParams.get("pocketId")
 
   const [currentDate, setCurrentDate] = useState(() => {
     const d = new Date()
@@ -91,6 +93,10 @@ export function TransactionsPage() {
       const wallets = await db.wallets.toArray()
       const categories = await db.categories.toArray()
 
+      const pocketById = new Map(pockets.map((p) => [p.id, p]))
+      const walletIdOfPocket = (pocketId?: string) =>
+        pocketId ? pocketById.get(pocketId)?.walletId : undefined
+
       const txs = await db.transactions.orderBy("date").reverse().toArray()
 
       const grouped: Record<
@@ -104,6 +110,18 @@ export function TransactionsPage() {
       > = {}
 
       for (const tx of txs) {
+        const sourceWalletId = walletIdOfPocket(tx.pocketId)
+        const destinationWalletId = walletIdOfPocket(tx.destinationPocketId)
+
+        // If a wallet filter is specified, only show transactions touching it
+        if (
+          walletIdFilter &&
+          sourceWalletId !== walletIdFilter &&
+          destinationWalletId !== walletIdFilter
+        ) {
+          continue
+        }
+
         // If a pocket filter is specified, only show transactions belonging to it (source or destination)
         if (
           pocketIdFilter &&
@@ -149,6 +167,19 @@ export function TransactionsPage() {
           } else if (tx.destinationPocketId === pocketIdFilter) {
             grouped[dateStr].income += tx.amount
           }
+        } else if (tx.type === "transfer" && walletIdFilter) {
+          // A transfer between two pockets of the same wallet moves no money
+          // out of or into the wallet, so it counts as neither.
+          const internal =
+            sourceWalletId === walletIdFilter &&
+            destinationWalletId === walletIdFilter
+          if (!internal) {
+            if (sourceWalletId === walletIdFilter) {
+              grouped[dateStr].expense += tx.amount
+            } else if (destinationWalletId === walletIdFilter) {
+              grouped[dateStr].income += tx.amount
+            }
+          }
         }
 
         const category = categories.find((c) => c.id === tx.categoryId)
@@ -182,6 +213,9 @@ export function TransactionsPage() {
       const activePocket = pocketIdFilter
         ? pockets.find((p) => p.id === pocketIdFilter)
         : undefined
+      const activeWallet = walletIdFilter
+        ? wallets.find((w) => w.id === walletIdFilter)
+        : undefined
 
       let overdraft: OverdraftInfo | null = null
       if (activePocket && !showAll) {
@@ -191,18 +225,20 @@ export function TransactionsPage() {
       return {
         groups: transactionGroups,
         activePocket,
+        activeWallet,
         overdraft,
       }
     },
-    [currentDate, showAll, pocketIdFilter],
+    [currentDate, showAll, pocketIdFilter, walletIdFilter],
     {
       groups: [] as EnrichedTransactionGroup[],
       activePocket: undefined,
+      activeWallet: undefined,
       overdraft: null,
     }
   )
 
-  const { groups = [], activePocket, overdraft } = data || {}
+  const { groups = [], activePocket, activeWallet, overdraft } = data || {}
 
   const summary = useMemo(() => {
     const income = groups.reduce((s, g) => s + g.income, 0)
@@ -355,6 +391,34 @@ export function TransactionsPage() {
 
       <div>
         <div className="sticky top-16 z-10 space-y-2 bg-background/95 p-4 pb-2 backdrop-blur supports-backdrop-filter:bg-background/60">
+          {/* Wallet Filter Chip */}
+          {activeWallet && (
+            <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm">
+              <div className="flex items-center gap-2 text-foreground">
+                <span className="flex h-2 w-2 animate-pulse rounded-full bg-primary" />
+                <span>
+                  Wallet:{" "}
+                  <strong className="font-semibold text-primary">
+                    {activeWallet.name}
+                  </strong>
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-7 px-2 text-xs text-muted-foreground hover:bg-primary/10 hover:text-foreground"
+                onClick={() => {
+                  const params = new URLSearchParams(searchParams)
+                  params.delete("walletId")
+                  params.delete("pocketId")
+                  setSearchParams(params)
+                }}
+              >
+                Clear Filter
+              </Button>
+            </div>
+          )}
+
           {/* Pocket Filter Chip */}
           {activePocket && (
             <div className="flex items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-2.5 text-sm">

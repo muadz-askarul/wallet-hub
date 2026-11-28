@@ -57,13 +57,18 @@ export function RemindersPage() {
     (a, b) => a.nextDueDate - b.nextDueDate
   )
 
-  const formatDate = (timestamp: number) => {
+  const formatDateTime = (timestamp: number) => {
     const d = new Date(timestamp)
-    return d.toLocaleDateString("id-ID", {
+    const date = d.toLocaleDateString("id-ID", {
       day: "numeric",
       month: "short",
       year: "numeric",
     })
+    const time = d.toLocaleTimeString("en-GB", {
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    return `${date} · ${time}`
   }
 
   return (
@@ -207,7 +212,7 @@ export function RemindersPage() {
                           <p className="mt-2 text-xs font-medium text-muted-foreground">
                             Next due:{" "}
                             <span className="font-semibold text-foreground">
-                              {formatDate(reminder.nextDueDate)}
+                              {formatDateTime(reminder.nextDueDate)}
                             </span>
                           </p>
                         </div>
@@ -333,7 +338,7 @@ export function RemindersPage() {
                           <p className="mt-2 text-xs font-medium text-muted-foreground">
                             Next execution:{" "}
                             <span className="font-semibold text-foreground">
-                              {formatDate(template.nextDueDate)}
+                              {formatDateTime(template.nextDueDate)}
                             </span>
                           </p>
                         </div>

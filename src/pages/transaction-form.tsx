@@ -3,7 +3,10 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom"
 import { useLiveQuery } from "dexie-react-hooks"
 import { db, type Schedule } from "@/lib/db"
 import { Button } from "@/components/ui/button"
-import { calculateNextDueDate } from "@/lib/utils/date-calculator"
+import {
+  calculateNextDueDate,
+  parseLocalDate,
+} from "@/lib/utils/date-calculator"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { NumericInput } from "@/components/ui/numeric-input"
@@ -49,6 +52,7 @@ export function TransactionFormPage({
   const [searchParams] = useSearchParams()
   const typeParam = searchParams.get("type") as "bill" | "repeat" | null
   const pocketIdParam = searchParams.get("pocketId")
+  const walletIdParam = searchParams.get("walletId")
 
   // Form states
   const [type, setType] = useState<TxType>("expense")
@@ -204,7 +208,7 @@ export function TransactionFormPage({
           startDate: selectedDate.getTime(),
           nextDueDate: selectedDate.getTime(),
           isActive: 1,
-          endDate: endDateStr ? new Date(endDateStr).getTime() : undefined,
+          endDate: endDateStr ? parseLocalDate(endDateStr) : undefined,
         }
 
         if (scheduleId) {
@@ -268,7 +272,7 @@ export function TransactionFormPage({
             startDate: selectedDate.getTime(),
             nextDueDate: nextDue.getTime(),
             isActive: 1,
-            endDate: endDateStr ? new Date(endDateStr).getTime() : undefined,
+            endDate: endDateStr ? parseLocalDate(endDateStr) : undefined,
           }
 
           await db.schedules.add(schedule)
@@ -299,9 +303,11 @@ export function TransactionFormPage({
         // Use replace if we came from transactions or reminders to avoid history loops
         const backPath = pocketIdParam
           ? `/transactions?pocketId=${pocketIdParam}`
-          : isScheduleMode
-            ? "/reminders"
-            : "/transactions"
+          : walletIdParam
+            ? `/transactions?walletId=${walletIdParam}`
+            : isScheduleMode
+              ? "/reminders"
+              : "/transactions"
         navigate(backPath, { replace: true })
       }
     } catch (e) {

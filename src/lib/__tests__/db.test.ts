@@ -39,7 +39,18 @@ describe("Database Initialization", () => {
       name: "Shopping",
       type: "expense",
       color: "#ff0000",
+      order: 0,
     }
     expect(cat.color).toBe("#ff0000")
+  })
+
+  it("category interface should have a manual sequence", () => {
+    const cat: import("../db").Category = {
+      id: "1",
+      name: "Shopping",
+      type: "expense",
+      order: 3,
+    }
+    expect(cat.order).toBe(3)
   })
 })
