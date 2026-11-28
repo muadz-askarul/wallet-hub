@@ -252,42 +252,44 @@ export function DashboardPage() {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-1">
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-medium text-muted-foreground">
-                            {new Date(reminder.nextDueDate).toLocaleDateString(
-                              "id-ID",
-                              {
+                      <div className="flex">
+                        <div className="flex flex-1 items-center justify-between gap-1">
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-medium text-muted-foreground">
+                              {new Date(
+                                reminder.nextDueDate
+                              ).toLocaleDateString("id-ID", {
                                 day: "numeric",
                                 month: "short",
-                              }
+                              })}
+                            </p>
+                            <p className="truncate text-xs font-bold text-foreground">
+                              Rp {formatCurrency(reminder.amount)}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="mt-auto flex justify-end">
+                          <Button
+                            size="icon"
+                            className="h-7 w-7 cursor-pointer rounded-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
+                            disabled={processingId === reminder.id}
+                            onClick={(event) => {
+                              event.preventDefault()
+                              handlePayReminder(
+                                reminder.id,
+                                reminder.note || "Reminder"
+                              )
+                            }}
+                          >
+                            {processingId === reminder.id ? (
+                              "..."
+                            ) : (
+                              <Check className="size-3.5" />
                             )}
-                          </p>
-                          <p className="truncate text-xs font-bold text-foreground">
-                            Rp {formatCurrency(reminder.amount)}
-                          </p>
+                          </Button>
                         </div>
                       </div>
                     </Link>
-                    <div className="mt-auto flex justify-end">
-                      <Button
-                        size="icon"
-                        className="h-7 w-7 cursor-pointer rounded-lg transition-all hover:scale-[1.02] active:scale-[0.98]"
-                        disabled={processingId === reminder.id}
-                        onClick={() =>
-                          handlePayReminder(
-                            reminder.id,
-                            reminder.note || "Reminder"
-                          )
-                        }
-                      >
-                        {processingId === reminder.id ? (
-                          "..."
-                        ) : (
-                          <Check className="size-3.5" />
-                        )}
-                      </Button>
-                    </div>
                   </div>
                 ))}
               {/* See All Card */}
